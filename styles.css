@@ -265,3 +265,17 @@ h1 .roleBadge .glyph,.withRoles .glyph{width:34px;height:34px}
   .masterSwitch.compact{font-size:.8rem}
 }
 
+
+
+/* Compact role artwork in Master mode, including dialogs.
+   Preserve text, control hit areas and the manual screen cover. */
+body[data-master-icons="small"] .glyph{width:22px;height:22px}
+body[data-master-icons="small"] .withRoles .glyph,
+body[data-master-icons="small"] .rolePick .glyph{width:22px;height:22px}
+body[data-master-icons="small"] .console>.between .glyph{width:36px;height:36px}
+body[data-master-icons="small"] .reminder .glyph{width:28px;height:28px}
+body[data-master-icons="small"] .codex>summary .glyph{width:36px;height:36px}
+body[data-master-icons="small"] .codex[open]>summary .glyph{width:46px;height:46px}
+body[data-master-icons="small"] .roleBadge .glyph{width:18px;height:18px}
+body[data-master-icons="small"] h1 .roleBadge .glyph{width:22px;height:22px}
+body[data-master-icons="small"] .covered .glyph{width:60px;height:60px}

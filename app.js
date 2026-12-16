@@ -3,7 +3,7 @@ import * as DB from "./storage.js";
 import * as I from "./i18n.js";
 
 const root=document.querySelector("#app"), dialog=document.querySelector("dialog");
-const prefs={lang:"it",themeId:"moon-ops",...E.defaults};
+const prefs={lang:"it",themeId:"moon-ops",masterIconSize:"normal",...E.defaults};
 let choosing=false;
 let game=null, preview=null, names="", covered=false, revealed=false, archive=[], error="", ready=false;
 let remainingLock=0,lockJob,holdJob,notesJob,clockJob,editing="",selected="",menu="",busy=false;
@@ -63,6 +63,12 @@ function masterControl(compact=false){
     <input type="checkbox" role="switch" aria-label="${t("masterMode")}" data-key="masterMode" ${on?"checked":""}>
   </label>`;
 }
+function masterSizeControl(){
+  return field("masterIconSize",select("masterIconSize",["small","normal"].map(size=>opt(size,t("icons_"+size),prefs.masterIconSize))));
+}
+function syncMasterIconSize(){
+  document.body.dataset.masterIcons=master() && prefs.masterIconSize==="small"?"small":"normal";
+}
 function header(){
   return `<header class="${game?"inGame":""}"><div class="brand"><img src="./icons/icon.svg" alt=""><span>Nightflow</span></div>
     ${game?masterControl(true):""}
@@ -105,7 +111,7 @@ function setup(){
     </section>
     <div class="stack options">
       <details class="panel" id="options"><summary>${icon("settings")}${t("options")}</summary><div class="fields">
-      ${masterControl()}${visibilityControls(prefs)}
+      ${masterControl()}${masterSizeControl()}${visibilityControls(prefs)}
       ${field("votingMode",select("votingMode",["two","single"].map(mode=>opt(mode,t(mode),prefs.votingMode))))}
       <small id="voteHint">${t(prefs.votingMode+"Help")}</small>
       ${field("time",`<input type="number" min="30" max="3600" value="${prefs.discussionTimerSec}" data-key="discussionTimerSec">`)}
@@ -252,7 +258,7 @@ function consoleView(){
 
 function contents(key){
   switch(key){
-    case "settings": return masterControl()+visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
+    case "settings": return masterControl()+masterSizeControl()+visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
       field("theme",select("themeId",[opt("moon-ops",t("moon"),prefs.themeId),opt("blood-fog",t("blood"),prefs.themeId)]));
     case "guide":return guide();
     case "archive":return btn("import",t("import"),"quiet")+(archive.length?archive.map((g,i)=>`<article>
@@ -293,6 +299,7 @@ function show(key){
 function render(reset=false){
   document.documentElement.lang=prefs.lang;
   document.body.dataset.theme=prefs.themeId;
+  syncMasterIconSize();
   clearInterval(clockJob);
   if(covered){
     closeModal();
@@ -301,7 +308,7 @@ function render(reset=false){
   }
   root.innerHTML=`<div class="shell ${screen()==="home"?"landing":"playing"}">${header()}
     <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():setup()}</main>
-    <footer><span>${DB.preview?"Preview · ":""}v0.4.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
+    <footer><span>${DB.preview?"Preview · ":""}v0.4.1　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
   syncNames();
   if(innerWidth>=760 && document.querySelector("#options"))document.querySelector("#options").open=true;
   if(game?.phase==="Discussion" && game.timer?.end && document.querySelector("#time")){
@@ -517,6 +524,14 @@ document.addEventListener("change",async ev=>{
   if(k==="ben"){game.ben=el.value;saveGame();return}
   if(k==="preset"){preview=E.createPreview(roster(),el.value);revealed=false;render();return}
   if(!k || !Object.hasOwn(prefs,k))return;
+  if(k==="masterIconSize"){
+    if(!["small","normal"].includes(el.value))return;
+    prefs.masterIconSize=el.value;
+    syncMasterIconSize();
+    for(const input of document.querySelectorAll('[data-key="masterIconSize"]'))input.value=el.value;
+    await DB.setSetting("settings",prefs).catch(failed);
+    return;
+  }
   if(k==="masterMode"){
     if(game){
       game.settings.masterMode=el.checked;
@@ -596,6 +611,7 @@ async function init(){
   try{
     const saved=await DB.getSetting("settings");
     if(saved) for(const key of Object.keys(prefs))if(typeof saved[key]===typeof prefs[key])prefs[key]=saved[key];
+    if(!["small","normal"].includes(prefs.masterIconSize))prefs.masterIconSize="normal";
     if(!["two","single"].includes(prefs.votingMode))prefs.votingMode="two";
     // Old defaults used a forced 60 s cover. New games start in manual mode.
     if(!saved?.votingMode)prefs.protectedModeEnabled=false;

@@ -220,3 +220,33 @@ test("legacy games and imported copies start with Master off, saved matches reta
   g.settings.masterMode="false";
   assert.throws(()=>DB.validate(g));
 });
+
+test("Master icon size updates immediately, is global and has no effect in normal mode",async()=>{
+  const u=ui(),change=value=>u.listeners.change({target:{dataset:{key:"masterIconSize"},value}});
+  assert.equal(u.run("prefs.masterIconSize"),"normal");
+  assert.match(u.run('contents("settings")'),/data-key="masterIconSize"/);
+  assert.match(u.run('contents("settings")'),/value="normal" selected/);
+  u.run("advance();selected=game.players[3].id;render()");
+  const id=u.run("selected"),phase=u.run("game.phase");
+  await change("small");
+  assert.equal(u.run("document.body.dataset.masterIcons"),"normal");
+  await toggleMaster(u,true);
+  assert.equal(u.run("document.body.dataset.masterIcons"),"small");
+  assert.equal(u.run("selected"),id);
+  assert.equal(u.run("game.phase"),phase);
+  assert.equal((await DB.getSetting("settings")).masterIconSize,"small");
+  assert.equal(u.run("game.settings.masterIconSize"),undefined);
+  await change("normal");
+  assert.equal(u.run("document.body.dataset.masterIcons"),"normal");
+  await change("small");
+  await toggleMaster(u,false);
+  assert.equal(u.run("document.body.dataset.masterIcons"),"normal");
+  await toggleMaster(u,true);
+  assert.equal(u.run("document.body.dataset.masterIcons"),"small");
+  await change("invalid");
+  assert.equal(u.run("prefs.masterIconSize"),"small");
+  const css=readFileSync("styles.css","utf8");
+  for(const selector of [".roleBadge .glyph",".withRoles .glyph",".rolePick .glyph",".console>.between .glyph",".reminder .glyph",".codex>summary .glyph",".codex[open]>summary .glyph"]){
+    assert.ok(css.includes('body[data-master-icons="small"] '+selector),selector);
+  }
+});

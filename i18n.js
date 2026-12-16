@@ -1,5 +1,7 @@
 // Italian and English stay adjacent so missing translations are easy to spot.
 const text={
+  masterIconSize:["Dimensione icone Master","Master icon size"],
+  icons_small:["Piccole","Small"],icons_normal:["Normali","Normal"],
   masterMode:["Modalità Master","Master mode"],masterShort:["Master","Master"],
   masterHint:["Mostra i ruoli accanto ai nomi in partita. Solo per il narratore.","Show roles next to names during play. Moderator only."],
   living:["Vivi","Living"],eliminated:["Eliminati","Eliminated"],
