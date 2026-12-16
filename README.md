@@ -1,10 +1,21 @@
-# Nightflow · 0.5.0
+# Nightflow · 0.6.0
 
 ![Un lupo osserva il villaggio sotto la luna](assets/cover/village.webp)
 
 Assistente del narratore per partite dal vivo con 8–24 giocatori. L’app è bilingue, funziona nel browser e conserva le partite sul dispositivo. Non richiede account.
 
-## Anteprima Live · 0.5.0
+## Iscrizioni Live · 0.6.0
+
+1. Il narratore seleziona **Apri iscrizioni** e mostra il QR o copia l’invito. I giocatori inseriscono il nome e confermano. L’elenco si aggiorna automaticamente.
+2. **Chiudi iscrizioni** blocca gli ingressi. Segui il senso orario, a partire dal primo posto. Trascina le maniglie o scegli il numero di posto. Tocca i nomi per correggerli, distingui gli omonimi, aggiungi chi non ha telefono o riapri le iscrizioni.
+3. Con 8–24 giocatori puoi verificare e modificare il mazzo. **Invia le carte coperte** consegna la carta a ciascun browser già registrato. Il narratore può controllare chi ha aperto la carta e consultare in privato le carte manuali. Avvia la notte quando tutti sono pronti.
+4. A fine partita scegli **Rigioca con lo stesso gruppo**, **Modifica il gruppo** o **Chiudi stanza**. Il primo comando mantiene i posti, il secondo riapre le iscrizioni. Le carte della partita successiva arrivano allo stesso indirizzo.
+
+Ogni iscrizione è legata a un cookie del browser per quella stanza. Usa lo stesso browser anche se riapri l’invito. Chiunque abbia il link può iscriversi finché la raccolta è aperta. Non è prevista verifica anagrafica. Prima della distribuzione il server comunica ai partecipanti solo il proprio nome, il conteggio e lo stato delle iscrizioni. I posti manuali non sono prenotabili con il link. Se un telefono cambia dopo la distribuzione, il narratore può liberare il posto, che diventa temporaneamente selezionabile da chi ha l’invito.
+
+La versione 0.6.0 usa le stesse cinque tabelle della 0.5.0. Nessuna migrazione per chi ha già installato Live. Distribuire insieme il client e i due file PHP nella cartella di anteprima.
+
+## Inserimento manuale e Live con scelta del posto
 
 La modalità Classica resta locale. In Live, dopo aver verificato il mazzo, premi **Distribuisci con QR**. Ogni partecipante inquadra il codice, sceglie il proprio posto e conferma. La carta si apre subito. Chi non ha telefono può giocare con l’aiuto del narratore. Con **Inizia la notte** si bloccano gli ingressi. Il narratore continua a condurre la partita e a registrare i voti dal suo dispositivo.
 
@@ -18,7 +29,7 @@ In Live si inviano al server i nomi, i ruoli, gli stati e la cronaca pubblica. I
 - Il file di configurazione rimane un livello sopra DOCUMENT_ROOT, in `nightflow-config/database.php`. Restituisce un array con host, port opzionale, database, username e password. Eseguire una volta `scripts/setup.php` da CLI accanto a questo file. Non inserire mai le credenziali nel repository.
 - Le stanze scadono dopo sei ore dalla creazione o dall’ultimo aggiornamento di gioco. **Chiudi stanza** elimina subito i dati dal database. Le nuove stanze innescano anche una pulizia. Per una rimozione periodica indipendente dal traffico copiare `scripts/cleanup.php` accanto a database.php ed eseguirlo da CLI ogni 15 minuti.
 - In anteprima usare solo nomi fittizi. Il limite complessivo di 100 stanze è una precauzione per i test. Prima di aprire al pubblico configurare limiti per la creazione sul provider e misurare il carico effettivo.
-- Test con `node --test`. Per `node qa/live-api.cjs` usare solo un database di prova e un server locale su 127.0.0.1:8082, con più worker PHP. Le richieste di prova generano e chiudono stanze reali sul server locale.
+- Test con `node --test`. Per `node qa/live-api.cjs` e `node qa/lobby-api.cjs` usare solo un database di prova e un server locale su 127.0.0.1:8082, con più worker PHP. Le richieste di prova generano e chiudono stanze reali sul server locale.
 - QR generati sul dispositivo con qrcode-generator 2.0.4 (Kazuhiko Arase, MIT, licenza in qr.js).
 
 ## Avvio rapido
@@ -31,7 +42,7 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Apri [la pagina locale](http://127.0.0.1:5173/). Premi **Prova con 12 nomi**, poi **Verifica i ruoli**. Puoi cambiare mazzo, rimescolare e mostrare le assegnazioni prima di iniziare. Per una partita reale inserisci i nomi in ordine di posto, in senso orario. Due nomi uguali si distinguono dal posto.
 
-La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.5.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
+La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.6.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
 
 ## Partita
 

@@ -51,7 +51,7 @@ export async function attach(g,onStatus){
     if(!stopped)onStatus(room);
   }
   function persist(){
-    return DB.setSetting(key,{invite:room.invite,rev:room.rev,lobby:room.lobby,opId:room.opId});
+    return DB.setSetting(key,{invite:room.invite,rev:room.rev,lobby:room.lobby,registered:room.registered,opId:room.opId});
   }
   function fail(e){
     blocked=[403,409,410].includes(e.status);

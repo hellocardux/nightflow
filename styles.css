@@ -329,3 +329,24 @@ body[data-master-icons="small"] .covered .glyph{width:60px;height:60px}
  .face .sigil{animation:deal .45s ease-out both}
  @keyframes deal{from{transform:perspective(500px) rotateY(-80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
 }
+
+/* Live registration and physical seating */
+.signupEntry{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px}
+.signupEntry p{margin-top:5px;font-size:.95rem}
+.signupEntry button{flex-shrink:0}
+.manualDivider{display:flex;align-items:center;gap:15px;font-size:.85rem;color:var(--muted);margin-top:20px}
+.manualDivider:before,.manualDivider:after{content:"";flex:1;height:1px;background:var(--line)}
+.seating{max-width:640px;margin:auto}
+.seating .startDock{background:var(--bg)}
+.member{display:grid;grid-template-columns:42px 64px 1fr 44px;align-items:center;gap:5px;min-height:60px;border-bottom:1px solid var(--line)}
+.member select{color:var(--gold);padding:6px;font-variant-numeric:tabular-nums}
+.memberName{text-align:left;display:block;color:var(--ink);font-weight:bold}
+.grip{cursor:grab;color:var(--muted);font-size:26px;text-align:center;line-height:50px;touch-action:none;user-select:none;-webkit-user-select:none}
+.moving{background:var(--soft)}
+.drop{box-shadow:inset 0 -2px var(--gold)}
+#signup input{text-align:center}
+@media(max-width:759px){.signupEntry{align-items:stretch;flex-direction:column}.signupEntry button{width:100%}}
+.reentry{width:100%}
+.reentry summary{color:var(--blue);justify-content:center;gap:14px}
+.reentry summary:after{margin:0}
+.reentry button{margin:12px auto 0}

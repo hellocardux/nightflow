@@ -19,7 +19,34 @@ function phase(){
   if(s.phase==='Ended')return t(s.winner==='werehamster'?'hamsterWins':s.winner);
   return t(s.phase)+' · '+s.turn;
 }
+let draftName='',registering=false;
+function waitingView(){
+  const mine=data.registered;
+  const open=data.waiting==='Registration',canJoin=!mine&&open&&data.count<24;
+  const title=mine?h(mine):canJoin?tr('Entra nel villaggio','Join the village'):open?tr('Stanza piena','Room full'):tr('Iscrizioni chiuse','Registration closed');
+  return `<article class="panel stack center gate">
+    <div class="eyebrow">Nightflow　/　Live</div>
+    <div class="sigil">${glyph('hidden')}</div>
+    <h1>${title}</h1>
+    ${canJoin?`<form id="signup" class="stack">
+      <label for="nickname">${tr('Come ti chiami?','Your name')}</label>
+      <input id="nickname" value="${h(draftName)}" maxlength="60" required autocomplete="nickname" enterkeyhint="go">
+      <button class="primary" ${registering?'disabled':''}>${tr('Conferma e partecipa','Confirm and join')}</button></form>`:
+      `<p>${mine?(open?tr('Ci sei! Aspettiamo gli altri.','You’re in! Waiting for the others.'):tr('Il narratore sta preparando i ruoli.','The host is preparing the roles.')):tr('Chiedi al narratore di riaprire le iscrizioni.','Ask the host to reopen registration.')}</p>`}
+    <small id="population" aria-live="polite">${data.count} / 24 · ${t('players')}</small>
+    ${mine?`<small>${tr('Resta qui. La tua carta arriverà coperta.','Stay here. Your card will arrive face down.')}</small>`:''}</article>`;
+}
+root.addEventListener('input',e=>{if(e.target.id==='nickname')draftName=e.target.value});
+root.addEventListener('submit',e=>{
+  if(e.target.id!=='signup')return;
+  e.preventDefault();
+  if(registering||!draftName.trim())return;
+  notice='';registering=true;
+  e.target.querySelector('button').disabled=true;
+  if(!busy)update();
+});
 function entrance(){
+  if(data?.waiting)return waitingView();
   if(!data)return `<h1>${done?t('expired'):offline?t('offlineLive'):t('syncing')}</h1>`;
   if(data.locked)return `<h1>${tr('Ingressi chiusi','Entry closed')}</h1><p>${tr('Chiedi al narratore di liberare il tuo posto.','Ask the narrator to release your seat.')}</p>`;
   const selected=data.roster.find(p=>p.seat===choice&&p.free);
@@ -90,38 +117,56 @@ function tick(){
 async function update(join=false){
   if(done||busy||document.hidden)return;
   clearTimeout(job);busy=true;
-  const start=Date.now();
+  const start=Date.now(),sign=registering;
   try{
     const before=data,wasOffline=offline;
-    const next=await call(join?'join':ack?'seen':'poll',invite,{seat:choice,rev:data?.rev});
+    const next=await call(sign?'register':join?'join':ack?'seen':'poll',invite,sign?{name:draftName.trim()}:{seat:choice,rev:data?.rev});
     skew=next.now-(Date.now()+start)/2;
     offline=false;failures=0;ack=false;
     delete next.now;
     if(!next.same){
       data=next;
-      if(join && data.seat && data.seat===choice){
+      if(sign)registering=false;
+      if(data.waiting){
+        hidden=true;choice=0;tab='card';
+        if(data.registered){draftName='';notice=''}
+        else if(before?.registered)notice=tr('Il narratore ha rimosso la tua iscrizione.','The host removed your registration.');
+      }else if(join && data.seat && data.seat===choice){
         hidden=document.hidden;choice=0;notice='';ack=!hidden;
       }else if(!data.seat){
         hidden=true;tab='card';
         if(choice&&!data.roster.some(p=>p.seat===choice&&p.free))choice=0;
         if(before?.seat)notice=tr('Il narratore ha liberato il posto.','The narrator released this seat.');
-      }else if(data.state.phase!==before?.state?.phase){
+      }else if(data.state.phase!==before?.state?.phase||data.state.round!==before?.state?.round){
+        notice='';tab='card';choice=0;
         hidden=true;
         if(data.state.phase==='Ended')tab='village';
       }
     }
-    if(join||wasOffline||JSON.stringify(data)!==JSON.stringify(before))render();
+    // Preserve the keyboard, caret and composition while other players join.
+    const input=root.querySelector('#nickname');
+    if(!sign && !wasOffline && input && !data.registered && data.waiting==='Registration' && data.count<24){
+      root.querySelector('#population').textContent=data.count+' / 24 · '+t('players');
+    }else if(sign||join||wasOffline||JSON.stringify(data)!==JSON.stringify(before))render();
   }catch(e){
     if(e.status===410||e.status===400){data=null;done=true;notice=''}
+    else if(sign&&e.status===422)notice=tr('Scegli un nome valido.','Choose a valid name.');
+    else if(sign&&e.status===409)notice=tr('Iscrizioni sospese.','Registration paused.');
     else if(e.status===409){choice=0;notice=tr('Posto già occupato. Scegli di nuovo.','That seat is taken. Choose again.')}
     else if(e.status===403){notice=tr('Abilita i cookie e ricarica.','Enable cookies and reload.');done=true}
     else{offline=true;failures++}
+    if(sign)registering=false;
     render();
   }finally{
     busy=false;
+    if(sign)registering=false;
+    else if(registering){
+      if(!done&&!document.hidden&&data?.waiting==='Registration'&&!data.registered){update();return}
+      registering=false;
+    }
     if(queued){queued=false;if(choice&&!data?.seat&&!document.hidden){update(true);return}}
     if(!done&&!document.hidden)job=setTimeout(()=>update(),failures?Math.min(20000,2000*failures):
-      ack?100:!data?.seat?1800:data.state.phase==='Ended'?15000:data.state.phase==='Discussion'?4000:2800);
+      ack?100:!data?.seat?1800:data.state.phase==='Ended'?3000:data.state.phase==='Discussion'?4000:2800);
   }
 }
 root.addEventListener('click',e=>{

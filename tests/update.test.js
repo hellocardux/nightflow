@@ -194,7 +194,14 @@ test("Master keeps the public script clean, reports copied roles and hides on lo
 test("Master labels night choices, ballots and verdicts without adding markup to attributes",async()=>{
   const u=ui();
   await toggleMaster(u,true);
-  u.run('game.phase="Night";render()');
+  // This scenario needs a living actor even if the random deck put the seer in a ghost seat.
+  u.run(`game.phase="Night";game.step=E.calls(game).indexOf("seer");
+    const seer=game.players.find(p=>p.roleId==="seer");
+    if(seer.status!=="Alive"){
+      const other=game.players.find(p=>p.status==="Alive");
+      seer.roleId=other.roleId;other.roleId="seer";
+    }
+    render()`);
   assert.match(u.root.innerHTML,/class="actors"/);
   assert.match(u.root.innerHTML,/class="pickRole"/);
   u.run('game.phase="Vote1";for(const p of game.players)E.cast(game,p.id,game.players[3].id);render()');
@@ -249,4 +256,26 @@ test("Master icon size updates immediately, is global and has no effect in norma
   for(const selector of [".roleBadge .glyph",".withRoles .glyph",".rolePick .glyph",".console>.between .glyph",".reminder .glyph",".codex>summary .glyph",".codex[open]>summary .glyph"]){
     assert.ok(css.includes('body[data-master-icons="small"] '+selector),selector);
   }
+});
+
+test("frozen signup uses the final roster, escapes names and offers only the bound deal",async()=>{
+  const u=ui();
+  u.run(`game=null;applyRoster("room",{rev:5,phase:"Setup",roster:match.players.map((p,i)=>({
+    seat:i+1,name:i?p.name:'<Alex "A">',claimed:i!==1
+  }))})`);
+  assert.match(u.root.innerHTML,/&lt;Alex &quot;A&quot;&gt;/);
+  assert.doesNotMatch(u.root.innerHTML,/<Alex/);
+  assert.equal(u.root.innerHTML.match(/data-position=/g).length,10);
+  await u.run('action("verify")');
+  assert.match(u.root.innerHTML,/data-a="deal"/);
+  assert.doesNotMatch(u.root.innerHTML,/data-a="(start|newLive)"/);
+  assert.equal(u.run('preview.assignments[0].name'),'<Alex "A">');
+  await u.run('action("editNames")');
+  assert.match(u.root.innerHTML,/data-a="reopen"/);
+});
+
+test("finished registered room offers a rematch, recruitment and explicit closure",()=>{
+  const u=ui();
+  u.run('game.phase="Ended";game.outcome={winner:"humans"};room={registered:true,status:"onlineLive"};render()');
+  for(const key of ["rematch","regroup","closeLive"])assert.ok(u.root.innerHTML.includes('data-a="'+key+'"'));
 });

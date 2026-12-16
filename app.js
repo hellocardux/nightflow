@@ -22,12 +22,16 @@ function roomRows(){
     <small data-sync>${t(room.status)}</small></div>
     <progress max="${game.players.length}" value="${joined}"></progress>`+
     room.roster.map(p=>line(pad(p.seat)+" · "+esc(p.name),
-    `<small>${t(p.revealed?"seen":p.claimed?"joinedOne":"waiting")}</small>`+
+    (room.registered&&!p.claimed&&!p.free&&game.phase!=="Ended"
+      ?btn("privateCard",t("manualCard"),"quiet",p.seat)
+      :`<small>${t(p.revealed?"seen":p.claimed?"joinedOne":"waiting")}</small>`)+
     (p.claimed&&game.phase!=="Ended"?btn("release",t("freeSeat"),"link",p.seat):""))).join("");
 }
 function updateRoom(r){
   if(room!==r||covered)return;
   for(const node of document.querySelectorAll("[data-sync]"))node.textContent=t(room.status);
+  const start=document.querySelector('[data-a="beginLive"]');
+  if(start&&room.registered)start.disabled=!room.roster.length;
   const list=document.querySelector("#liveList");
   if(list){
     const html=roomRows();
@@ -36,13 +40,14 @@ function updateRoom(r){
 }
 function lobby(){
   const url=Live.joinLink(room.invite,prefs.lang);
+  const inviteBox=`<div class="invite">${Live.qrImage(url)}</div>${btn("invite",t("copyInvite"),"quiet")}`;
   return `<section class="panel stack lobby"><div class="center stack">
     ${eyebrow("Nightflow　/　Live")}<h1>${t("lobbyTitle")}</h1>
-    <div class="invite">${Live.qrImage(url)}</div>
-    <p>${t("joinHint")}</p><small>${t("safety")}</small>
-    ${btn("invite",t("copyInvite"),"quiet")}</div>
+    ${room.registered?`<p>${t("sentCards")}</p><small>${t("manualHint")}</small>
+      <details class="reentry"><summary>${t("showInvite")}</summary>${inviteBox}</details>`:
+      `${inviteBox}<p>${t("joinHint")}</p><small>${t("safety")}</small>`}</div>
     <div class="stack"><div id="liveList">${roomRows()}</div>
-    ${room.lobby?primary("beginLive",t("start"))+btn("redeal",t("redeal"),"quiet"):""}
+    ${room.lobby?primary("beginLive",t("start"),room.registered&&!room.roster.length)+btn(room.registered?"rematch":"redeal",t("redeal"),"quiet"):""}
     ${btn("closeLive",t("closeLive"),"link red")}</div></section>`;
 }
 
@@ -113,7 +118,7 @@ function syncMasterIconSize(){
 function header(){
   return `<header class="${game?"inGame":""}"><div class="brand"><img src="./icons/icon.svg" alt=""><span>Nightflow</span></div>
     ${game&&!room?.lobby?masterControl(true):""}
-    <nav>${game||preview?tool("hide","lock"):tool("archive")}${tool("guide")}${game?tool("menu"):tool("settings")}</nav></header>`;
+    <nav>${game||preview?tool("hide","lock"):signup?"":tool("archive")}${tool("guide")}${game?tool("menu"):tool("settings")}</nav></header>`;
 }
 function visibilityControls(cfg){
   const enabled=cfg.protectedModeEnabled;
@@ -141,8 +146,184 @@ function guide(){
     <p>${t("ruleFlow")}</p><p>${t("ruleWin")}</p><p>${t("manual")}</p></details>
     ${eyebrow(t("roleGuide"))}<div class="book">${cards}</div>`;
 }
+// The server owns the roster until the moderator freezes it. The game engine
+// receives the final seat order, never the temporary registration order.
+let signup=null,signupJob,dragging=null;
+function signupView(){
+  const {invite,phase,roster:list,warning}=signup;
+  const open=phase==="Registration";
+  const close=btn("cancelSignup",t("closeLive"),"link red");
+  if(!phase)return `<section class="panel stack">${notice(t(warning||"syncing"))}${warning?btn("refreshSignup",t("retrySignup"))+close:""}</section>`;
+  const total=`<div class="between"><b>${t("players")}</b><span role="status" class="count">${list.length} / 24</span></div>`;
+  const info=warning?notice(t(warning)):"";
+  if(open)return `<section class="panel stack lobby">
+    <div class="center stack">${eyebrow("Nightflow　/　Live")}<h1>${t("registration")}</h1>
+    <div class="invite">${Live.qrImage(Live.joinLink(invite,prefs.lang))}</div>
+    <p>${t("signupHint")}</p>${btn("invite",t("copyInvite"),"quiet")}</div>
+    <div class="stack">${info}${total}
+    ${primary("freeze",t("freeze"))}<small>${t("freezeHint")}</small>
+    <div>${list.map(p=>line(esc(p.name),p.claimed?icon("check"):t("manualSeat"))).join("")||`<small>${t("awaitPlayers")}</small>`}</div>${close}</div></section>`;
+  return `<section class="stack seating">
+    <div class="panel stack">
+      ${eyebrow("Nightflow　/　Live")}<h1>${t("arrangeTitle")}</h1>
+      <p class="hint">${t("arrangeHint")}</p>${info}${total}
+      ${duplicate()?notice(t("duplicate")):""}
+      <div>${list.map((p,i)=>`<div class="member" data-index="${i}">
+        <span class="grip" aria-hidden="true">⠿</span>
+        <select data-position="${i}" aria-label="${t("seats")} · ${esc(p.name)}">${list.map((_,j)=>opt(j,pad(j+1),i)).join("")}</select>
+        ${btn("renameMember",esc(p.name)+(p.claimed?"":`<small>${t("manualSeat")}</small>`),"link memberName",i,`aria-label="${t("renameMember")} · ${esc(p.name)}"`)}
+        ${btn("removeMember",icon("close"),"link red",i,`aria-label="${t("removeMember")} · ${esc(p.name)}"`)}
+      </div>`).join("")}</div>
+      ${list.length<24?btn("addMember","+ "+t("addMember"),"quiet"):""}
+      ${btn("reopen",t("reopen"),"link")}
+    </div>
+    ${optionsView()}
+    <div class="startDock">${primary("verify",t("verify"),!canStart())}${canStart()?"":`<p class="hint center">${t("range")}</p>`}</div>
+    ${close}</section>`;
+}
+function applyRoster(invite,data,reset=false){
+  clearTimeout(signupJob);
+  signup={invite,rev:data.rev,phase:data.phase,roster:data.roster};
+  names=data.roster.map(p=>p.name).join("\n");
+  preview=null;revealed=false;arm();render(reset);
+  if(data.phase==="Registration")signupJob=setTimeout(refreshSignup,1800);
+}
+async function leaveSignup(){
+  clearTimeout(signupJob);
+  signup=null;preview=null;names="";revealed=false;
+  await DB.setSetting("signup",null);
+  arm();render(true);
+}
+async function refreshSignup(){
+  const current=signup;
+  clearTimeout(signupJob);
+  if(!current)return;
+  try{
+    const data=await Live.call("manage",current.invite);
+    if(signup!==current)return;
+    if(data.phase==="Lobby"){
+      // A connection can drop after the deal commits but before its reply.
+      const saved=await DB.getSetting("signup");
+      if(saved?.draft && saved.draft.id===data.round && signup===current)
+        return finishDeal(saved.draft,current.invite,data.rev);
+    }
+    if(!["Registration","Setup"].includes(data.phase)){
+      await leaveSignup();alert(t("staleLive"));return;
+    }
+    if(data.rev!==current.rev||current.warning)return applyRoster(current.invite,data);
+  }catch(e){
+    if(signup!==current)return;
+    if([403,410].includes(e.status)){await leaveSignup();alert(t("expired"));return}
+    if(!current.warning){current.warning="offlineLive";render()}
+  }
+  if(signup===current&&(current.phase==="Registration"||current.warning))
+    signupJob=setTimeout(refreshSignup,document.hidden?10000:current.warning?4500:1800);
+}
+async function changeSignup(op,body={}){
+  const current=signup;
+  try{
+    const data=await Live.call(op,current.invite,{rev:current.rev,...body});
+    if(signup?.invite===current.invite)applyRoster(current.invite,data,op!=="arrange");
+  }catch(e){
+    alert(t(e.status===422?"badName":e.status===409?"listChanged":"syncFailed"));
+    await refreshSignup();
+  }
+}
+function editRoster(a,i){
+  const order=signup.roster.map(({name,seat})=>({name,seat}));
+  if(a==="removeMember"){
+    if(!confirm(t("removeMember")+" · "+order[i].name+"?"))return;
+    order.splice(i,1);
+  }else{
+    const add=a==="addMember";
+    const name=prompt(t(a),add?"":order[i].name)?.trim();
+    if(!name)return;
+    if(add)order.push({name,seat:0});else order[i].name=name;
+  }
+  return changeSignup("arrange",{order});
+}
+async function moveMember(from,to){
+  if(busy||!signup||from===to||!signup.roster[to])return;
+  busy=true;
+  const order=signup.roster.map(({seat,name})=>({seat,name}));
+  order.splice(to,0,order.splice(from,1)[0]);
+  try{await changeSignup("arrange",{order})}finally{busy=false}
+}
+function moveGrip(ev){
+  const drag=dragging;
+  if(!drag||drag.pointer!==ev.pointerId)return;
+  if(ev.type==="pointermove"){
+    drag.y=ev.clientY;
+    drag.x=ev.clientX;
+    return;
+  }
+  cancelAnimationFrame(drag.frame);
+  dragging=null;
+  drag.row.classList.remove("moving");
+  drag.target?.classList.remove("drop");
+  if(ev.type==="pointerup"&&drag.target)moveMember(+drag.row.dataset.index,+drag.target.dataset.index);
+}
+function dragFrame(){
+  const drag=dragging;
+  if(!drag)return;
+  if(!drag.row.isConnected){dragging=null;return}
+  if(drag.y<106||drag.y>innerHeight-82)window.scrollBy(0,drag.y<106?-8:8);
+  const target=document.elementFromPoint(drag.x,drag.y)?.closest(".member");
+  drag.target?.classList.remove("drop");
+  drag.target=target;
+  target?.classList.add("drop");
+  drag.frame=requestAnimationFrame(dragFrame);
+}
+async function finishDeal(g,invite,rev){
+  await DB.setSetting("live:"+g.id,{invite,rev,lobby:true,registered:true});
+  clearTimeout(signupJob);signup=null;
+  await setGame(g);
+  await DB.setSetting("signup",null);
+}
+async function dealSignup(g){
+  const {invite,rev}=signup;
+  await DB.setSetting("signup",{invite,draft:g});
+  try{
+    const data=await Live.call("deal",invite,{rev,deal:g.id,roles:g.players.map(p=>p.roleId)});
+    await finishDeal(g,invite,data.rev);
+  }catch{
+    await refreshSignup();
+    if(signup){alert(t("syncFailed"));render()}
+  }
+}
+async function nextGroup(op){
+  if(room.status!=="onlineLive"){room.refresh();alert(t("syncing"));return}
+  if(room.lobby&&!confirm(t("resetDeal")))return;
+  const {invite,rev}=room,previous=game;
+  let data;
+  try{data=await Live.call(op,invite,{rev})}
+  catch{
+    // Recover a successful reset whose response never reached the moderator.
+    try{data=await Live.call("manage",invite)}catch{return alert(t("syncFailed"))}
+    if(data.rev<=rev||!["Registration","Setup"].includes(data.phase))return alert(t("syncFailed"));
+  }
+  room.stop();
+  await DB.setSetting("signup",{invite});
+  await DB.setSetting("live:"+previous.id,null);
+  if(previous.phase==="Ended"){previous.undo=null;await DB.save(previous)}
+  else await DB.remove(previous.id);
+  await setGame(null);
+  applyRoster(invite,data,true);
+}
+
+function optionsView(){return `<details class="panel" id="options"><summary>${icon("settings")}${t("options")}</summary><div class="fields">
+      ${masterControl()}${masterSizeControl()}${visibilityControls(prefs)}
+      ${field("votingMode",select("votingMode",["two","single"].map(mode=>opt(mode,t(mode),prefs.votingMode))))}
+      <small id="voteHint">${t(prefs.votingMode+"Help")}</small>
+      ${field("time",`<input type="number" min="30" max="3600" value="${prefs.discussionTimerSec}" data-key="discussionTimerSec">`)}
+      <label class="check"><input type="checkbox" data-key="firstNightModeratorKilledEnabled" ${prefs.firstNightModeratorKilledEnabled?"checked":""}><span>${t("first")}<small>${t("firstHint")}</small></span></label>
+      </div></details>`}
 function setup(){
   return `<section class="hero"><div>${eyebrow(t("intro"))}<h1>${t("hero")}</h1></div></section>
+  ${DB.preview?"":`<section class="panel signupEntry">
+    <div>${eyebrow("Nightflow　/　Live")}<p>${t("invitePitch")}</p></div>
+    ${btn("openSignup",icon("players")+t("openSignup"),"primary")}</section>
+    <div class="manualDivider">${t("orManual")}</div>`}
   <div class="setup">
     <section class="panel names">
       <div class="between"><h2><label for="names">${t("players")}</label></h2><b class="count" id="count" aria-live="polite">${count()} / 24</b></div>
@@ -151,13 +332,7 @@ function setup(){
       <div id="duplicate"></div>${btn("demo",icon("players")+t("demo"),"link")}
     </section>
     <div class="stack options">
-      <details class="panel" id="options"><summary>${icon("settings")}${t("options")}</summary><div class="fields">
-      ${masterControl()}${masterSizeControl()}${visibilityControls(prefs)}
-      ${field("votingMode",select("votingMode",["two","single"].map(mode=>opt(mode,t(mode),prefs.votingMode))))}
-      <small id="voteHint">${t(prefs.votingMode+"Help")}</small>
-      ${field("time",`<input type="number" min="30" max="3600" value="${prefs.discussionTimerSec}" data-key="discussionTimerSec">`)}
-      <label class="check"><input type="checkbox" data-key="firstNightModeratorKilledEnabled" ${prefs.firstNightModeratorKilledEnabled?"checked":""}><span>${t("first")}<small>${t("firstHint")}</small></span></label>
-      </div></details>
+      ${optionsView()}
       <div>${primary("verify",t("verify"),!canStart())}<p class="hint center" id="range">${t("range")}</p></div>
     </div>
   </div>`;
@@ -188,7 +363,7 @@ function seatsView(){
     <p class="hint">${t("confirmSeats")}</p>
     <div class="assignments">${list.map(p=>line(label(p),revealed?
       `<div class="rolePick">${glyph(p.roleId)}<select data-seat="${p.seatIndex}" aria-label="${t("roles")} ${seat(p)}">${E.roles.map(k=>opt(k,t(k),p.roleId)).join("")}</select></div>`:glyph("hidden"))).join("")}</div>
-    <div class="startDock">${errors.map(e=>notice(t(e))).join("")}${DB.preview?primary("start",t("start"),errors.length>0):`<div class="modeChoice">${btn("start",t("classicStart"),"quiet","",errors.length?"disabled":"")}${primary("newLive",t("liveStart"),errors.length>0)}</div>`}</div>
+    <div class="startDock">${errors.map(e=>notice(t(e))).join("")}${signup?primary("deal",t("dealCards"),errors.length>0):DB.preview?primary("start",t("start"),errors.length>0):`<div class="modeChoice">${btn("start",t("classicStart"),"quiet","",errors.length?"disabled":"")}${primary("newLive",t("liveStart"),errors.length>0)}</div>`}</div>
   </section>`;
 }
 function picker(players,chosen,action){
@@ -289,7 +464,7 @@ function narrative(){
     case "Vote1":return voting();
     case "Defense":case "Runoff":return finalBallot();
     case "Execution":return `${eyebrow(t("out"))}<h1>${label(player(game.current.vote1.lynchedId))}</h1>${script(t("silent"))}${benOptions(game.players,game.ben??game.current.vote1.lynchedId)}${primary("advance",t("confirm"))}`;
-    case "Ended":return `${eyebrow(t("Ended"))}<h1>${t(game.outcome.winner==="werehamster"?"hamsterWins":game.outcome.winner)}</h1>${primary("again",t("again"))}${btn("home",t("leave"),"quiet")}`;
+    case "Ended":return `${eyebrow(t("Ended"))}<h1>${t(game.outcome.winner==="werehamster"?"hamsterWins":game.outcome.winner)}</h1>${room?.registered?primary("rematch",t("rematch"))+btn("regroup",t("regroup"),"quiet")+btn("closeLive",t("closeLive"),"link red"):primary("again",t("again"))}${btn("home",t("leave"),"quiet")}`;
   }
 }
 function consoleView(){
@@ -350,8 +525,8 @@ function render(reset=false){
     return;
   }
   root.innerHTML=`<div class="shell ${screen()==="home"?"landing":"playing"}">${header()}
-    <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():setup()}</main>
-    <footer><span>${DB.preview?"Preview · ":""}v0.5.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
+    <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():signup?signupView():setup()}</main>
+    <footer><span>${DB.preview?"Preview · ":""}v0.6.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
   syncNames();
   if(innerWidth>=760 && document.querySelector("#options"))document.querySelector("#options").open=true;
   if(game?.phase==="Discussion" && game.timer?.end && document.querySelector("#time")){
@@ -455,6 +630,22 @@ async function action(a,id,el){
       try{g=await DB.read(archive[+id].id)}catch{return alert(t("invalid"))}
       names=g.players.map(p=>p.name).join("\n");return setGame(g);
     }
+    case "openSignup":{
+      if(names.trim()&&!confirm(t("newRoster")))return;
+      let invite;
+      try{({invite}=await Live.call("open"))}catch{return alert(t("syncFailed"))}
+      await DB.setSetting("signup",{invite});
+      names="";signup={invite};render(true);
+      return refreshSignup();
+    }
+    case "cancelSignup":
+      if(!confirm(t("cancelSignup")))return;
+      try{await Live.call("close",signup.invite)}catch(e){if(![403,410].includes(e.status))return alert(t("syncFailed"))}
+      return leaveSignup();
+    case "refreshSignup":return refreshSignup();
+    case "freeze":case "reopen":return changeSignup(a);
+    case "addMember":case "renameMember":case "removeMember":return editRoster(a,+id);
+    case "rematch":case "regroup":return nextGroup(a);
     case "demo":
       if(names.trim()&&!confirm(t("startOver")))return;
       names="Massimo Alex Kenan Maria Viola Marta Luca Paolo Dario Sofia Elia Alba".split(" ").join("\n");
@@ -467,15 +658,20 @@ async function action(a,id,el){
     case "shuffle":preview=E.createPreview(roster(),preview.preset);return render();
     case "live":room.refresh();return show("live");
     case "invite":{
-      const url=Live.joinLink(room.invite,prefs.lang);
+      const url=Live.joinLink(signup?.invite||room.invite,prefs.lang);
       try{await navigator.clipboard.writeText(url);el.textContent=t("copiedLink")}catch{prompt(t("copyInvite"),url)}
+      return;
+    }
+    case "privateCard":{
+      const p=game.players[+id-1];
+      if(confirm(t("privateAsk")+" · "+p.name+"?"))alert(p.name+" · "+roleOf(p));
       return;
     }
     case "release":
       if(confirm(t("releaseAsk")))try{await room.release(+id)}catch{alert(t("syncFailed"))}
       return;
     case "beginLive":
-      if(room.roster.filter(p=>p.claimed).length!==game.players.length&&!confirm(t("partial")))return;
+      if(room.roster.filter(p=>p.claimed).length!==game.players.length&&!confirm(t(room.registered?"partialSignup":"partial")))return;
       await room.begin();return render(true);
     case "closeLive":case "redeal":{
       if(!confirm(t(a==="redeal"?"redealAsk":"closeAsk")))return;
@@ -492,11 +688,15 @@ async function action(a,id,el){
       }
       return render(true);
     }
-    case "newLive":case "start":{
+    case "deal":case "newLive":case "start":{
       if(!E.matchesRoster(preview,roster())){preview=null;arm();error="stale";break}
       if(preview.assignments.some(p=>E.ROLE_DEFS[p.roleId].min>count()) && !confirm(t("variant")))return;
       const settings=Object.fromEntries(Object.keys(E.defaults).map(k=>[k,prefs[k]]));
       const g=E.createGameFromPreview(preview,settings,roster());
+      if(a==="deal"){
+        el.disabled=true;el.textContent=t("syncing");
+        return dealSignup(g);
+      }
       if(a==="newLive"){
         el.disabled=true;el.textContent=t("syncing");
         try{await Live.create(g)}catch(e){alert(t(e.message==="name"?"longLive":"syncFailed"));return render()}
@@ -598,6 +798,7 @@ document.addEventListener("change",async ev=>{
     try{area.value=await el.files[0].text()}catch{alert(t("invalid"))}
     return;
   }
+  if(el.dataset.position!=null)return moveMember(+el.dataset.position,+el.value);
   if(el.dataset.seat!=null){
     preview.assignments[+el.dataset.seat].roleId=el.value;
     render();root.querySelector('[data-seat="'+el.dataset.seat+'"]').focus({preventScroll:true});return;
@@ -655,11 +856,19 @@ document.addEventListener("change",async ev=>{
   if(menu==="settings"){render();show("settings");dialog.querySelector('[data-key="'+k+'"]').focus()}
 });
 document.addEventListener("pointerdown",ev=>{
+  if(ev.target.closest(".grip")&&!busy&&!dragging&&ev.isPrimary&&ev.button===0){
+    ev.preventDefault();
+    ev.target.setPointerCapture(ev.pointerId);
+    dragging={row:ev.target.closest(".member"),pointer:ev.pointerId,x:ev.clientX,y:ev.clientY};
+    dragging.row.classList.add("moving");
+    dragFrame();
+  }
   if(ev.target.closest('[data-a="hold"]')){
     clearTimeout(holdJob);holdJob=setTimeout(unlock,900);
   }
 });
 for(const event of ["pointerup","pointercancel","pointermove"])document.addEventListener(event,ev=>{
+  moveGrip(ev);
   if(event!=="pointermove"||!ev.target.closest('[data-a="hold"]'))clearTimeout(holdJob);
 });
 document.addEventListener("keydown",ev=>{
@@ -701,6 +910,10 @@ async function init(){
     if(game){names=game.players.map(p=>p.name).join("\n");covered=!!game.manualCover || game.settings.protectedModeEnabled}
   }catch{error="invalid"}
   await connectLive(game);
+  if(!game&&!DB.preview&&typeof Live!=="undefined"){
+    const pending=await DB.getSetting("signup");
+    if(pending?.invite){signup={invite:pending.invite};refreshSignup()}
+  }
   arm();render();
   if(!DB.preview && "serviceWorker" in navigator && location.protocol!=="file:"){
     try{

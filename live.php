@@ -38,6 +38,8 @@ function configDB(): PDO {
     return new PDO("mysql:host={$c['host']};port=".($c['port']??3306).";dbname={$c['database']};charset=utf8mb4",
         $c['username'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
 }
+define('NIGHTFLOW_API',true);
+require __DIR__.'/registration.php';
 try {
     check($_SERVER['REQUEST_METHOD']==='POST',405);
     check(($_SERVER['HTTP_X_NIGHTFLOW']??'')==='1' && ($_SERVER['HTTP_SEC_FETCH_SITE']??'same-origin')==='same-origin',403);
@@ -46,9 +48,9 @@ try {
     $op=$in['op']??'';
     $db=configDB();
     $scope=$_SERVER['SCRIPT_NAME'].'|';
-    if ($op==='create') {
-        $players=$in['players']??null;
-        check(is_array($players) && array_is_list($players) && count($players)>=8 && count($players)<=24);
+    if ($op==='create'||$op==='open') {
+        $players=$op==='open'?[]:($in['players']??null);
+        check(is_array($players) && array_is_list($players) && ($op==='open'||count($players)>=8) && count($players)<=24);
         sql('DELETE FROM nf_rooms WHERE expires_at<=UTC_TIMESTAMP() LIMIT 30');
         check(sql('SELECT COUNT(*) FROM nf_rooms')->fetchColumn()<100,429);
         $db->beginTransaction();
@@ -62,6 +64,7 @@ try {
             sql('INSERT INTO nf_players (room_id,seat,name,role_id) VALUES (?,?,?,?)',$id,$i+1,$p['name'],role($p['role']??null));
         }
         sql("INSERT INTO nf_game_state(room_id,phase,public_state) VALUES (?,'Lobby','{}')",$id);
+        if ($op==='open') newPhase($id,'Registration','locked');
         cookieFor('m'.bin2hex($id),$master);
         respond(['invite'=>$invite]);
     }
@@ -75,21 +78,37 @@ try {
     $seat=$in['seat']??0;
     $state=sql('SELECT revision,phase,public_state FROM nf_game_state WHERE room_id=?',$id)->fetch();
     $rev=(int)$state['revision'];
+    $round=json_decode($state['public_state'],true)['round']??null;
     $lobby=$state['phase']==='Lobby';
-    $master=in_array($op,['manage','sync','close','release'],true);
+    $beforeDeal=in_array($state['phase'],['Registration','Setup'],true);
+    $master=in_array($op,['manage','sync','close','release','freeze','reopen','arrange','deal','rematch','regroup'],true);
     if ($master) {
         check(hash_equals($room['master_hash'],digest($_COOKIE['m'.$suffix]??'')),403);
         if ($op==='close') {
             sql('DELETE FROM nf_rooms WHERE id=?',$id);
             respond(['closed'=>true]);
         }
+        if ($op==='rematch'||$op==='regroup') {
+            check(($in['rev']??null)===$rev && ($state['phase']==='Ended'||$lobby),409);
+            $phase=$op==='rematch'?'Setup':'Registration';
+            sql("UPDATE nf_players SET role_id='pending',alive=1 WHERE room_id=?",$id);
+            sql('UPDATE nf_sessions SET revealed_at=NULL WHERE room_id=?',$id);
+            newPhase($id,$phase,'locked');
+            respond(['phase'=>$phase,'rev'=>$rev+1,'roster'=>hostRoster(memberRows($id))]);
+        }
         if ($op==='release') {
+            check(!$beforeDeal && sql('SELECT 1 FROM nf_sessions WHERE room_id=? AND seat=?',$id,$seat)->fetchColumn()!==false,409);
             check(is_int($seat) && $seat>0 && $state['phase']!=='Ended');
             sql('DELETE FROM nf_sessions WHERE room_id=? AND seat=?',$id,$seat);
-            sql("UPDATE nf_rooms SET status=? WHERE id=?",'seat:'.$seat,$id);
+            if (!$lobby || $room['status']!=='open') {
+                $room['status']='seat:'.$seat;
+                sql("UPDATE nf_rooms SET status=? WHERE id=?",$room['status'],$id);
+            }
         }
     }
-    $list=sql('SELECT p.seat,p.name,p.role_id,p.alive,s.token_hash,s.revealed_at FROM nf_players p LEFT JOIN nf_sessions s USING(room_id,seat) WHERE p.room_id=? ORDER BY p.seat',$id)->fetchAll(PDO::FETCH_ASSOC);
+    $list=memberRows($id);
+    if ($beforeDeal) registration($id,$state,$list,$op,$in,$master,$suffix);
+    check(!in_array($op,['freeze','reopen','arrange','deal','register'],true),409);
     if ($op==='sync') {
         $opId=$in['opId']??'';
         check(is_string($opId) && preg_match('/^[a-zA-Z0-9-]{8,80}$/D',$opId)===1);
@@ -101,7 +120,7 @@ try {
         $phase=$snap['phase']??null;
         $phases=['Night','Day','Discussion','Vote1','Defense','Runoff','Execution','Ended'];
         check(in_array($phase,$phases,true) && is_array($snap['players']??null) && count($snap['players'])===count($list));
-        $public=['phase'=>$phase];
+        $public=['phase'=>$phase,'round'=>$round];
         foreach (['turn','left','end'] as $k) {
             $v=$snap[$k]??0;
             check(is_int($v) && $v>=0);
@@ -153,7 +172,7 @@ try {
     foreach ($list as $i=>$p) {
         $n=$i+1;
         $claimed=$p['token_hash']!==null;
-        $open=$lobby || $room['status']==='seat:'.$n;
+        $open=($lobby && $room['status']==='open') || $room['status']==='seat:'.$n;
         $item=['name'=>$p['name'],'seat'=>$n,'free'=>!$claimed && $open];
         if ($master) $item+=['claimed'=>$claimed,'revealed'=>!!$p['revealed_at']];
         if ($claimed && hash_equals($p['token_hash'],$hash)) $mine=$n;
@@ -161,7 +180,7 @@ try {
     }
     if ($master) {
         $opId=sql("SELECT payload FROM nf_events WHERE room_id=? AND audience='sync' ORDER BY id DESC LIMIT 1",$id)->fetchColumn();
-        respond(['roster'=>$roster,'rev'=>$rev,'phase'=>$state['phase'],'last'=>$opId?json_decode($opId):null]);
+        respond(['roster'=>$roster,'rev'=>$rev,'phase'=>$state['phase'],'round'=>$round,'last'=>$opId?json_decode($opId):null]);
     }
     check(in_array($op,['poll','join','seen'],true));
     if ($op==='join' && !$mine) {
@@ -172,8 +191,12 @@ try {
         $mine=$seat;
         $roster[$seat-1]['free']=false;
     }
-    if (!$mine) respond(['roster'=>$roster,'locked'=>!array_filter(array_column($roster,'free'))]);
-    if ($op==='seen' && !$list[$mine-1]['revealed_at'])
+    if (!$mine) {
+        $locked=!array_filter(array_column($roster,'free'));
+        if ($round) $roster=array_values(array_filter($roster,fn($p)=>$p['free']));
+        respond(['roster'=>$roster,'locked'=>$locked]);
+    }
+    if ($op==='seen' && ($in['rev']??$rev)===$rev && !$list[$mine-1]['revealed_at'])
         sql('UPDATE nf_sessions SET revealed_at=UTC_TIMESTAMP() WHERE room_id=? AND seat=?',$id,$mine);
     if (($in['rev']??null)===$rev && $op==='poll') respond(['same'=>true]);
     foreach ($list as $i=>$p) {
@@ -181,7 +204,7 @@ try {
         if ($state['phase']==='Ended') $roster[$i]['role']=$p['role_id'];
     }
     respond(['roster'=>$roster,'seat'=>$mine,'role'=>$list[$mine-1]['role_id'],'rev'=>$rev,
-        'state'=>$lobby?['phase'=>'Lobby']:json_decode($state['public_state'],true)]);
+        'state'=>$lobby?['phase'=>'Lobby','round'=>$round]:json_decode($state['public_state'],true)]);
 } catch (Throwable $e) {
     error_log('Nightflow: '.get_class($e).' '.$e->getCode().' line '.$e->getLine());
     respond(['error'=>503],503);
