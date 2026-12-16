@@ -1,4 +1,4 @@
-# Nightflow · 0.3.0
+# Nightflow · 0.4.0
 
 ![Un lupo osserva il villaggio sotto la luna](assets/cover/village.webp)
 
@@ -14,10 +14,12 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Apri [la pagina locale](http://127.0.0.1:5173/). Premi **Prova con 12 nomi**, poi **Verifica i ruoli**. Puoi cambiare mazzo, rimescolare e mostrare le assegnazioni prima di iniziare. Per una partita reale inserisci i nomi in ordine di posto, in senso orario. Due nomi uguali si distinguono dal posto.
 
-La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.3.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
+La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.4.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
 
 ## Partita
 
+- **Modalità Master** è disattivata di default. Puoi attivarla da **Opzioni partita** o durante il gioco dalla barra superiore e dal menu. La barra modifica solo la partita in corso, anche dopo una ricarica. Le copie importate ripartono in modalità normale. Usa il lucchetto prima di passare il dispositivo. Anche in modalità normale il Tavolo e i responsi privati restano riservati al narratore.
+- Le indicazioni Master usano il ruolo attuale, anche per il Mitomane. Il copione pubblico resta separato. In **Tavolo** i nomi degli eliminati appaiono in rosso con lo stato in chiaro e il totale dei vivi e degli eliminati.
 - **Nascondi automaticamente** è disattivato di default. In **Opzioni partita** scegli la preferenza iniziale. Dal menu puoi cambiarla per la sola partita in corso. Se attivo, lo schermo si copre al cambio app o dopo 30, 60 o 300 secondi di inattività. Ogni interazione riavvia il conto. Il lucchetto manuale rimane disponibile. Tieni premuto per 900 ms o usa la conferma alternativa per scoprire lo schermo. I dati locali e gli export non sono cifrati.
 - Apri il libro per consultare le nove schede dei ruoli. Ogni scheda contiene obiettivo, tempi di intervento, istruzioni per il narratore e un esempio.
 - Leggi la chiamata e seleziona un posto o **Nessuno**. Il Veggente riceve subito il responso privato. Le chiamate restano in copione per i fantasmi, che non usano poteri. Il riepilogo consente di correggere una scelta prima della fine della notte.
@@ -60,5 +62,6 @@ Coinvolgere tre narratori. Per ogni prova annotare dispositivo, lingua, numero d
 - **0.2.0** — Chiamate guidate, annuncio pubblico, correzione dei voti, riepilogo e rivincita.
 - **0.2.1** — Marchio, illustrazione, icone, temi Blu notte e Nebbia rossa, font locali e anteprima autonoma.
 - **0.3.0** — Copertura automatica facoltativa, discussione separata, doppio voto, guida bilingue e icone gotiche.
+- **0.4.0** — Modalità Master, stato del tavolo e icone illustrate distinte per sagoma e colore.
 
 Un progetto di [Massimo Cardolicchio](https://cardux.it).

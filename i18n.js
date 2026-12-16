@@ -1,5 +1,8 @@
 // Italian and English stay adjacent so missing translations are easy to spot.
 const text={
+  masterMode:["Modalità Master","Master mode"],masterShort:["Master","Master"],
+  masterHint:["Mostra i ruoli accanto ai nomi in partita. Solo per il narratore.","Show roles next to names during play. Moderator only."],
+  living:["Vivi","Living"],eliminated:["Eliminati","Eliminated"],
   autoHide:["Nascondi automaticamente","Auto-hide screen"],
   idle:["Dopo quanto tempo di inattività?","Hide after inactivity"],
   autoOn:["Lo schermo si copre dopo un periodo di inattività o quando cambi app. Ogni tocco riavvia il conto.","Covers the screen when idle or switching apps. Each tap restarts the countdown."],

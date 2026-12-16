@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
-<title>Mitomane</title>
-<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
-<style>.cut{fill:#101422}.gem{fill:#ccaff8}</style>
-<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
-<path fill="none" stroke="#ccaff8" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
-<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
-<g fill="url(#iv)">
-<g transform="rotate(18 49 42)"><path class="gem" d="M32 24Q49 32 66 24V44Q64 58 49 64Q34 58 32 44Z"/>
-<path class="cut" d="M53 39l10-4-4 8-6 1zM49 52l11-6-4 7-6 2z"/></g>
-<g transform="rotate(-14 34 55)"><path stroke="#12111f" stroke-width="3" d="M14 34Q33 41 52 34V51Q52 69 33 78Q14 69 14 51Z"/>
-<path class="cut" d="M18 44l12 4v6l-8-2zM48 44l-12 4v6l8-2zM23 66Q33 49 43 66Q33 60 23 66Z"/></g></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Mitomane</title>
+  <path d="M45 42L51 17Q74 22 95 12L90 48Q84 67 68 69Z" fill="#fba8de" stroke="#101422" stroke-width="3"/>
+  <path d="M64 32L85 26Q78 40 64 32M72 53Q77 43 84 46" fill="none" stroke="#101422" stroke-width="4"/>
+  <path d="M5 22Q29 36 62 26L56 67Q49 84 25 93Q5 80 5 22Z" fill="#fa65be" stroke="#101422" stroke-width="3"/>
+  <path d="M14 41L30 49Q17 58 14 41ZM38 49L55 40Q51 57 38 49ZM18 60Q31 70 49 59Q28 90 18 60Z" fill="#101422" stroke="#101422" stroke-width="2"/>
+  <path d="M10 33L14 36M11 54Q14 71 23 79M56 22L63 23" fill="none" stroke="#fff2d6" stroke-width="2.5"/>
+  <path fill="#fa65be" transform="translate(28 14) scale(0.9)" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
+  <path fill="#fa65be" transform="translate(78 82) scale(1)" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
 </svg>

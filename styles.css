@@ -221,3 +221,47 @@ dialog .stack{gap:14px}
   .console>.between .glyph{width:53px;height:53px}
   .reminder{align-items:flex-start}
 }
+
+/* Moderator view. Keep the public script independent of role labels. */
+.masterSwitch:not(.compact){padding-bottom:12px;border-bottom:1px solid var(--line)}
+.masterSwitch small{font-weight:400;margin-top:3px}
+.masterSwitch.compact{gap:8px;font-size:.88rem;color:var(--muted)}
+.masterSwitch:has(input:checked){color:var(--gold)}
+.switchLine input[role=switch]:checked{background:var(--gold)}
+.inGame .brand{margin-right:auto}
+.inGame nav{margin-left:10px}
+.fallen{color:#ff8588}
+.tableStats{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--field);border-radius:10px;font-size:.9rem;font-weight:700}
+.actors{font-size:.92rem}
+.roleBadge{
+  display:inline-flex;vertical-align:middle;align-items:center;gap:5px;margin:2px 3px;padding:2px 8px 2px 4px;
+  max-width:100%;border-radius:8px;background:var(--field);color:var(--ink);font:400 .8rem/1.26 Inter,sans-serif;letter-spacing:normal
+}
+.roleBadge .glyph{width:24px;height:24px}
+h1 .roleBadge .glyph,.withRoles .glyph{width:34px;height:34px}
+.withRoles .pick{padding:9px 7px;gap:7px;position:relative}
+.pickText{flex:1;font-size:.93rem;font-weight:700}
+.pickText small{display:inline;margin-right:5px;font-weight:400;font-variant-numeric:tabular-nums}
+.pickRole{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;font-weight:400}
+.withRoles .pick .icon{position:absolute;right:2px;top:2px;background:var(--gold);color:var(--dark);border-radius:50%;height:16px}
+.withRoles .pick[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.dock .primary:has(.roleBadge),.danger:has(.roleBadge){flex-wrap:wrap;gap:6px}
+@media(max-width:759px){
+  .inGame nav{margin:0}
+  .inGame .brand span{display:none}
+  .inGame .brand{margin:0}
+  .masterSwitch.compact{gap:6px}
+  .withRoles .pick{gap:5px;padding:8px 6px}
+  .withRoles .glyph{width:30px;height:30px}
+  .pickText{font-size:.86rem}
+  .pickRole{font-size:.74rem}
+}
+@media(max-width:379px){
+  .withRoles .glyph{width:26px;height:26px}
+  .pickText small{display:block;font-size:.68rem}
+  .pickRole{font-size:.69rem}
+  .withRoles .pick{gap:4px;padding-inline:4px}
+  .inGame .brand img{width:28px}
+  .masterSwitch.compact{font-size:.8rem}
+}
+

@@ -279,7 +279,7 @@ function closeFinal(game) {
 
 const roles = Object.keys(ROLE_DEFS);
 const presets = { recommended: recommendedComposition, classic: classicComposition, smooth: smoothComposition };
-const defaults = { protectedModeEnabled: false, votingMode: "two", lockTimeoutSec: 60, discussionTimerSec: DEFAULT_TIMER_SECONDS, firstNightModeratorKilledEnabled: false };
+const defaults = { masterMode: false, protectedModeEnabled: false, votingMode: "two", lockTimeoutSec: 60, discussionTimerSec: DEFAULT_TIMER_SECONDS, firstNightModeratorKilledEnabled: false };
 function setupOptions(count) {
   return Object.entries(presets).map(([id, fn]) => ({id, composition: fn(count)}));
 }

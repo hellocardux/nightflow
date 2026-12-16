@@ -24,4 +24,4 @@ const html=read("index.html").replace("<html ",'<html data-preview ')
   .replace(/<link rel="stylesheet".*?>/,()=>"<style>"+css+"</style>")
   .replace(/<script type="module".*?<\/script>/,()=>'<script>\n"use strict";\n'+code+"\n</script>")
   .replace("</body>",()=>"<!--\n"+notices+"\n-->\n</body>");
-writeFileSync(process.argv[2]||"Nightflow-0.3.0.html",html);
+writeFileSync(process.argv[2]||"Nightflow-0.4.0.html",html);

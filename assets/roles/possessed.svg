@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
-<title>Indemoniato</title>
-<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
-<style>.cut{fill:#101422}.gem{fill:#ff8674}</style>
-<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
-<path fill="none" stroke="#ff8674" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
-<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
-<g fill="url(#iv)">
-<path d="M15 25Q15 49 34 34L40 25 46 34Q65 49 65 25Q73 46 57 49L54 64 40 77 26 64 23 49Q7 46 15 25Z"/>
-<path class="cut" d="M40 35l12 10-3 16-9 11zM24 46l13 6v6l-9-3zM31 61l8 3-1 4z"/>
-<path class="gem" d="M54 46l-10 5-1 7 9-5zM40 20l5 11-5 9-5-9zM27 50l8 3v2z"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Indemoniato</title>
+  <path d="M29 34Q48 28 70 35Q90 26 86 5Q107 38 79 53L76 74 63 82 50 96 37 83 23 74 20 54Q-7 39 13 5Q11 25 29 34Z" fill="#b0e450" stroke="#101422" stroke-width="3"/>
+  <path d="M23 49L44 57 41 65 30 63ZM77 48L56 57 59 65 70 63ZM35 71Q50 77 65 70L50 86Z" fill="#101422" stroke="#101422" stroke-width="2.5"/>
+  <path d="M34 57L39 59M61 59L66 57M43 74L45 78 47 75M53 75L55 78 57 74" fill="none" stroke="#fff2d6" stroke-width="2.6"/>
+  <path d="M8 24L15 22M10 32L18 29M15 40L23 34M91 23L85 22M90 31L82 28M85 39L77 34M30 43L46 51M69 43L54 51" fill="none" stroke="#101422" stroke-width="2.4"/>
+  <path d="M50 4L57 16 50 27 43 16Z" fill="#b0e450" stroke="#101422" stroke-width="3"/>
+  <circle cx="50" cy="41" r="4" fill="#101422"/>
 </svg>

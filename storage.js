@@ -84,6 +84,7 @@ function validate(data,strict=true){
   if(g.phase==="Ended") requireValid(["werehamster","humans","wolves"].includes(g.outcome?.winner));
   // Saves from 0.2.1 keep their original one-ballot rule, including mid-vote.
   g.settings={...E.defaults,votingMode:"single",...g.settings};
+  requireValid(typeof g.settings.masterMode==="boolean");
   requireValid(["two","single"].includes(g.settings.votingMode));
   requireValid(typeof g.settings.protectedModeEnabled==="boolean" && typeof g.settings.firstNightModeratorKilledEnabled==="boolean");
   requireValid([30,60,300].includes(g.settings.lockTimeoutSec));
@@ -125,6 +126,7 @@ function validate(data,strict=true){
 }
 function asCopy(data){
   const game=validate(data);
+  game.settings.masterMode=false;
   game.id=E.uid();
   game.updatedAt=E.isoNow();
   game.undo=null;

@@ -1,5 +1,5 @@
 const prefix="nightflow:"+self.registration.scope+":";
-const version=prefix+"0.3.0";
+const version=prefix+"0.4.0";
 const assets=[
   "./","./index.html","./styles.css","./app.js","./engine.js","./storage.js","./i18n.js","./manifest.webmanifest",
   "./icons/icon.svg","./icons/nightflow-192.png","./icons/nightflow-512.png","./assets/cover/village.webp",

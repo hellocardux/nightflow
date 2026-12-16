@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
-<title>Villico</title>
-<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
-<style>.cut{fill:#101422}.gem{fill:#edc779}</style>
-<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
-<path fill="none" stroke="#edc779" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
-<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
-<g fill="url(#iv)">
-<path d="M22 78h36l-4-10V41l5-3-13-7-6-10-6 10-13 7 5 3v27z"/>
-<path d="M28 42h24v25H28zM26 70h28M35 32l5-7 5 7" class="cut"/>
-<path d="M30 46h5v17h-5zM45 46h5v17h-5zM40 43Q29 55 40 65Q51 56 40 43" class="gem"/>
-<path d="M39 54l2 5-2 2zM32 36h16" class="cut"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Villico</title>
+  <path d="M18 45L49 16 81 45 79 87Q50 91 19 86Z" fill="#ffca54" stroke="#101422" stroke-width="3"/>
+  <path d="M66 31L65 14 78 13 77 41" fill="#ffca54" stroke="#101422" stroke-width="3"/>
+  <path d="M5 51Q24 34 46 8L52 7Q63 23 95 48L89 56 50 23 11 60Z" fill="#ffca54" stroke="#101422" stroke-width="3"/>
+  <path d="M12 52L48 14M55 17L85 45M27 51L48 31M37 47L48 36M24 80L24 72M76 78L76 61M13 87Q52 92 87 85" fill="none" stroke="#101422" stroke-width="2"/>
+  <path d="M31 87L31 66Q40 50 49 65L50 88" fill="#101422" stroke="#101422" stroke-width="3"/>
+  <path d="M57 56L71 55 71 71 57 70Z" fill="#fff2d6" stroke="#101422" stroke-width="3"/>
+  <path d="M64 56V71M57 63H71" fill="none" stroke="#101422" stroke-width="2"/>
+  <circle cx="44" cy="76" r="2" fill="#ffca54"/>
+  <path d="M72 8Q79 3 88 7" fill="none" stroke="#fff2d6" stroke-width="3"/>
 </svg>

@@ -145,3 +145,78 @@ test("discussion has no voter picker, the handbook opens on ghost rules in both 
   u.run("advance()");
   assert.match(u.root.innerHTML,/data-a="choose"/);
 });
+
+const toggleMaster=(u,checked)=>u.listeners.change({target:{dataset:{key:"masterMode"},checked}});
+test("Master switches both ways without changing the vote, phase or global preference",async()=>{
+  const u=ui();
+  u.run("advance();selected=game.players[3].id;render()");
+  assert.doesNotMatch(u.root.innerHTML,/roleBadge|pickRole/);
+  const id=u.run("selected");
+  await toggleMaster(u,true);
+  assert.equal(u.run("prefs.masterMode"),false);
+  assert.equal(u.root.innerHTML.match(/class="pickRole"/g).length,8);
+  assert.match(u.root.innerHTML,/class="roleBadge"/);
+  assert.equal((await DB.read(u.run("game.id"))).settings.masterMode,true);
+  await toggleMaster(u,false);
+  assert.doesNotMatch(u.root.innerHTML,/roleBadge|pickRole/);
+  assert.equal(u.run("selected"),id);
+  assert.equal(u.run("game.phase"),"Vote1");
+  assert.equal(u.run("ballot().length"),0);
+});
+test("table marks both pending deaths and ghosts in both modes and escapes names",async()=>{
+  const u=ui();
+  u.run('game.players[0].name="<Alex>";game.players[1].status="Dead"');
+  for(const on of [true,false]){
+    await toggleMaster(u,on);
+    const table=u.run('contents("table")');
+    assert.match(table,/Vivi · 8/);
+    assert.match(table,/Eliminati · 2/);
+    assert.match(table,/<b class="fallen">01 · &lt;Alex&gt;<\/b><small>Fantasma/);
+    assert.match(table,/<b class="fallen">02 · Seat 1<\/b><small>Eliminato/);
+    assert.equal(table.match(/<b class="fallen">/g).length,2);
+    assert.equal(table.match(/class="rolePick"/g).length,10);
+    assert.doesNotMatch(table,/roleBadge/);
+  }
+});
+test("Master keeps the public script clean, reports copied roles and hides on lock",async()=>{
+  const u=ui();
+  u.run('game.phase="Day";Object.assign(game.players[1],{roleId:"mythomaniac",copiedRoleId:"seer",status:"Dead"})');
+  await toggleMaster(u,true);
+  const script=u.root.innerHTML.match(/<blockquote>.*?<\/blockquote>/)[0];
+  assert.match(script,/Seat 1/);
+  assert.doesNotMatch(script,/Veggente|roleBadge/);
+  assert.match(u.root.innerHTML,/Seat 1 · Veggente/);
+  assert.match(u.root.innerHTML,/seer\.svg/);
+  assert.doesNotMatch(u.root.innerHTML,/Mitomane|<option[^>]*>[^<]*<span/);
+  u.run("lock(true)");
+  assert.doesNotMatch(u.root.innerHTML,/Seat|Veggente|masterMode/);
+});
+test("Master labels night choices, ballots and verdicts without adding markup to attributes",async()=>{
+  const u=ui();
+  await toggleMaster(u,true);
+  u.run('game.phase="Night";render()');
+  assert.match(u.root.innerHTML,/class="actors"/);
+  assert.match(u.root.innerHTML,/class="pickRole"/);
+  u.run('game.phase="Vote1";for(const p of game.players)E.cast(game,p.id,game.players[3].id);render()');
+  assert.match(u.run('contents("all")'),/roleBadge/);
+  u.run("advance()");
+  assert.equal(u.run("game.phase"),"Defense");
+  assert.equal(u.root.innerHTML.match(/class="roleBadge"/g).length,8);
+  u.run("advance()");
+  assert.doesNotMatch(u.root.innerHTML,/aria-label="[^"]*</);
+  u.run("for(const p of E.finalVoters(game))E.adjustFinal(game,0,1);advance()");
+  assert.equal(u.run("game.phase"),"Execution");
+  assert.match(u.root.innerHTML,/roleBadge/);
+  await toggleMaster(u,false);
+  assert.doesNotMatch(u.root.innerHTML,/roleBadge|pickRole/);
+});
+test("legacy games and imported copies start with Master off, saved matches retain their choice",()=>{
+  const g=start();
+  delete g.settings.masterMode;
+  assert.equal(DB.validate(g).settings.masterMode,false);
+  g.settings.masterMode=true;
+  assert.equal(DB.validate(g).settings.masterMode,true);
+  assert.equal(DB.asCopy(g).settings.masterMode,false);
+  g.settings.masterMode="false";
+  assert.throws(()=>DB.validate(g));
+});

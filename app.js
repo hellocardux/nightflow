@@ -10,7 +10,17 @@ let remainingLock=0,lockJob,holdJob,notesJob,clockJob,editing="",selected="",men
 const t=k=>I.translate(prefs.lang,k);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
-const label=p=>p?pad(p.seatIndex+1)+" · "+esc(p.name):"—";
+const master=()=>game?.settings.masterMode===true;
+const seat=p=>pad(p.seatIndex+1)+" · "+esc(p.name);
+const roleOf=p=>t(E.effectiveRoleId(p));
+const roleSuffix=p=>master()?" · "+roleOf(p):"";
+const plainLabel=p=>seat(p)+roleSuffix(p);
+function badge(p){
+  if(!master())return "";
+  return `<span class="roleBadge">${glyph(E.effectiveRoleId(p))}${roleOf(p)}</span>`;
+}
+const label=p=>p?seat(p)+badge(p):"—";
+const named=p=>esc(p.name)+badge(p);
 const player=id=>E.getPlayer(game,id);
 const stamp=d=>new Date(d).toLocaleString(prefs.lang==="it"?"it-IT":"en-GB",{dateStyle:"medium",timeStyle:"short"});
 const iconPaths={
@@ -46,8 +56,16 @@ const ballot=()=>game.current.vote1.votes;
 const pending=()=>ordered().find(p=>!ballot().some(v=>v.voterId===p.id));
 const currentVoter=()=>player(editing)||pending();
 const screen=()=>game?.phase || (preview?"roles":"home");
+function masterControl(compact=false){
+  const on=game?master():prefs.masterMode;
+  return `<label class="switchLine masterSwitch${compact?" compact":""}" title="${t("masterHint")}">
+    <span>${t(compact?"masterShort":"masterMode")}${compact?"":`<small>${t("masterHint")}</small>`}</span>
+    <input type="checkbox" role="switch" aria-label="${t("masterMode")}" data-key="masterMode" ${on?"checked":""}>
+  </label>`;
+}
 function header(){
-  return `<header><div class="brand"><img src="./icons/icon.svg" alt="">Nightflow</div>
+  return `<header class="${game?"inGame":""}"><div class="brand"><img src="./icons/icon.svg" alt=""><span>Nightflow</span></div>
+    ${game?masterControl(true):""}
     <nav>${game||preview?tool("hide","lock"):tool("archive")}${tool("guide")}${game?tool("menu"):tool("settings")}</nav></header>`;
 }
 function visibilityControls(cfg){
@@ -87,7 +105,7 @@ function setup(){
     </section>
     <div class="stack options">
       <details class="panel" id="options"><summary>${icon("settings")}${t("options")}</summary><div class="fields">
-      ${visibilityControls(prefs)}
+      ${masterControl()}${visibilityControls(prefs)}
       ${field("votingMode",select("votingMode",["two","single"].map(mode=>opt(mode,t(mode),prefs.votingMode))))}
       <small id="voteHint">${t(prefs.votingMode+"Help")}</small>
       ${field("time",`<input type="number" min="30" max="3600" value="${prefs.discussionTimerSec}" data-key="discussionTimerSec">`)}
@@ -122,12 +140,18 @@ function seatsView(){
     <div class="between flip">${btn("flip",icon("lock")+t(revealed?"hide":"reveal"),"quiet")}${btn("shuffle",icon("shuffle")+t("shuffle"),"link")}</div>
     <p class="hint">${t("confirmSeats")}</p>
     <div class="assignments">${list.map(p=>line(label(p),revealed?
-      `<div class="rolePick">${glyph(p.roleId)}<select data-seat="${p.seatIndex}" aria-label="${t("roles")} ${label(p)}">${E.roles.map(k=>opt(k,t(k),p.roleId)).join("")}</select></div>`:glyph("hidden"))).join("")}</div>
+      `<div class="rolePick">${glyph(p.roleId)}<select data-seat="${p.seatIndex}" aria-label="${t("roles")} ${seat(p)}">${E.roles.map(k=>opt(k,t(k),p.roleId)).join("")}</select></div>`:glyph("hidden"))).join("")}</div>
     <div class="startDock">${errors.map(e=>notice(t(e))).join("")}${primary("start",t("start"),errors.length>0)}</div>
   </section>`;
 }
 function picker(players,chosen,action){
-  return `<div class="grid">${players.map(p=>btn(action,`<small>${pad(p.seatIndex+1)}</small><span>${esc(p.name)}</span>`+(chosen===p.id?icon("check"):""),"pick",p.id,`aria-pressed="${chosen===p.id}"`)).join("")}</div>`;
+  return `<div class="grid${master()?" withRoles":""}">${players.map(p=>{
+    const num=`<small>${pad(p.seatIndex+1)}</small>`;
+    const person=master()
+      ? `${glyph(E.effectiveRoleId(p))}<span class="pickText">${num} ${esc(p.name)}<span class="pickRole">${roleOf(p)}</span></span>`
+      : `${num}<span>${esc(p.name)}</span>`;
+    return btn(action,person+(chosen===p.id?icon("check"):""),"pick",p.id,`aria-pressed="${chosen===p.id}"`);
+  }).join("")}</div>`;
 }
 function night(){
   const calls=E.calls(game),k=game.step,id=calls[k],turn=game.counters.nightNumber;
@@ -139,8 +163,9 @@ function night(){
   else if(mod)reply=t("moderator");
   else if(id==="medium")reply=game.current.lastLynchedWasWolf==null?"—":t(game.current.lastLynchedWasWolf?"yes":"no");
   else if(id==="seer" && picked) reply=t(E.isWolf(picked)?"yes":"no");
-  else if(id==="mason") reply=alive.map(label).join(" · ");
+  else if(id==="mason"&&!master()) reply=alive.map(label).join(" · ");
   return `<div class="between"><div>${eyebrow(t("Night")+" "+turn+"　 / 　"+(k+1)+" "+t("of")+" "+calls.length)}<h1>${t(id)}</h1></div>${glyph(id)}</div>
+  ${master()&&alive.length?`<div class="actors">${alive.map(label).join(" · ")}</div>`:""}
   ${script((k===0?t("startNight")+" ":"")+t(mod?"callMod":"call_"+id))}
   ${choices.length?`<div>
     ${answered && !choosing ? line(`<small>${t("target")}</small><b>${picked?label(picked):t("skip")}</b>`,btn("change",t("change"),"link"))
@@ -152,12 +177,13 @@ function night(){
   <div class="between">${btn("quick",t("review"),"link")}${btn("notes",t("notes"),"link")}</div>`;
 }
 function benOptions(list,chosen){
-  return field("pass",select("ben",[opt("",t("auto"),chosen),...list.map(p=>opt(p.id,label(p),chosen))]));
+  return field("pass",select("ben",[opt("",t("auto"),chosen),...list.map(p=>opt(p.id,plainLabel(p),chosen))]));
 }
 function day(){
   const dead=game.players.filter(p=>p.status==="Dead");
   return `<h1>${t("Day")} ${game.counters.dayNumber}</h1>
     ${script(t("wake")+" "+(dead.length?t("lost")+" "+dead.map(p=>esc(p.name)).join(", ")+".":t("nobody")))}
+    ${master()&&dead.length?secret(dead.map(label).join(" · ")):""}
     <aside class="reminder">${glyph("ghost")}<div><b>${t("ghostTitle")}</b><p>${t("ghostRead")}</p></div></aside>
     ${dead.length?benOptions(dead,game.ben||""):""}
     ${primary("advance",t("discuss"))}${btn("details",icon("lock")+t("why"),"link")}`;
@@ -179,12 +205,12 @@ function voting(){
       ${tie?notice(t("tie")+" · "+label(player(game.benvenutoPlayerId))):""}
       ${btn("all",t("all"),"quiet")}${two?primary("advance",t("Defense")):btn("finish",t("eliminate")+" · "+label(player(rank[0].id)),"danger wide")}`;
   }
-  return `<div>${title}<h1>${t("turn")} ${esc(p.name)}</h1></div>
+  return `<div>${title}<h1>${t("turn")} ${named(p)}</h1></div>
     <progress max="${ordered().length}" value="${votes.length}" aria-label="${t("votes")}"></progress>
     ${p.status==="Ghost"?`<div class="reminder">${glyph("ghost")}${t("ghostTurn")}</div>`:""}
     <div><p>${t("who")} <b>${label(p)}</b>?</p>${picker(E.vote1Targets(game),selected,"choose")}</div>
     ${editing?btn("cancel",t("cancel"),"link"):last?line(t("last")+" · "+label(player(last.voterId))+" → "+label(player(last.targetId)),btn("edit",t("edit"),"link",last.voterId)):""}
-    <div class="dock">${primary("cast",t("vote")+(selected?" "+t("for")+" "+esc(player(selected).name):""),!selected)}</div>
+    <div class="dock">${primary("cast",t("vote")+(selected?" "+t("for")+" "+named(player(selected)):""),!selected)}</div>
     ${btn("all",t("all"),"link")}`;
 }
 function finalBallot(){
@@ -198,7 +224,7 @@ function finalBallot(){
     ${script(t("defend"))}${allowed}${primary("advance",t("beginFinal"))}`;
   const out=E.finalResult(game), total=counts[0]+counts[1];
   const counter=(i,delta)=>btn("tally",delta>0?"+":"−","quiet",i+","+delta,
-    `aria-label="${t(delta>0?"plus":"minus")} · ${label(player(ids[i]))}" ${(delta>0?total>=voters.length:!counts[i])?"disabled":""}`);
+    `aria-label="${t(delta>0?"plus":"minus")} · ${plainLabel(player(ids[i]))}" ${(delta>0?total>=voters.length:!counts[i])?"disabled":""}`);
   return `${eyebrow(t("Runoff")+"　/　"+total+" "+t("of")+" "+voters.length+" "+t("votes"))}
     <h1>${t("finalTitle")}</h1>${script(t("finalRead"))}${allowed}<p class="hint">${t("finalHint")}</p>
     <div>${ids.map((id,i)=>line(suspect(id,i),`<div class="stepper">${counter(i,-1)}<output>${counts[i]}</output>${counter(i,1)}</div>`)).join("")}</div>
@@ -226,18 +252,27 @@ function consoleView(){
 
 function contents(key){
   switch(key){
-    case "settings": return visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
+    case "settings": return masterControl()+visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
       field("theme",select("themeId",[opt("moon-ops",t("moon"),prefs.themeId),opt("blood-fog",t("blood"),prefs.themeId)]));
     case "guide":return guide();
     case "archive":return btn("import",t("import"),"quiet")+(archive.length?archive.map((g,i)=>`<article>
       <b>${esc(g.title || stamp(g.createdAt))}</b><p>${esc(t(g.phase))} · ${g.players?.length||0} ${t("players").toLowerCase()}</p>
       <div class="actions">${btn("resume",t("resume"),"primary",i)}${btn("export",t("export"),"quiet",i)}${btn("delete",t("remove"),"link red",i)}</div></article>`).join(""):t("empty"));
     case "import":return `<input type="file" id="file" accept=".json,application/json" aria-label="JSON">${field("paste",'<textarea id="json" rows="5"></textarea>')}${primary("copy",t("copy"))}`;
-    case "menu":return visibilityControls(game.settings)+["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
+    case "menu":return masterControl()+visibilityControls(game.settings)+["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
     case "notes":return `<textarea aria-label="${t("notes")}" id="notes" rows="5">${esc(game.current.night.notes)}</textarea>`;
     case "details":return secret((game.current.night.details||[]).map(k=>esc(t(k))).join(" ")||esc(game.current.night.outcomeText)||"—");
     case "log":return [...game.eventLog].reverse().map(e=>line(esc(t(e.type)),`<small>${esc(stamp(e.timestamp))}</small>`)).join("");
-    case "table":return game.players.map(p=>line(`<b>${label(p)}</b><small>${t(p.status)}${game.benvenutoPlayerId===p.id?" · Benvenuto":""}</small>`,`<div class="rolePick">${glyph(E.effectiveRoleId(p))}${t(E.effectiveRoleId(p))}</div>`)).join("");
+    case "table":{
+      const live=E.alivePlayers(game).length;
+      const totals=`<div class="tableStats"><span>${t("living")} · ${live}</span><span class="fallen">${t("eliminated")} · ${game.players.length-live}</span></div>`;
+      return totals+game.players.map(p=>{
+        const lost=p.status!=="Alive";
+        const name=`<b class="${lost?"fallen":""}">${seat(p)}</b>`;
+        const status=`<small>${t(p.status)}${game.benvenutoPlayerId===p.id?" · Benvenuto":""}</small>`;
+        return line(name+status,`<div class="rolePick">${glyph(E.effectiveRoleId(p))}${roleOf(p)}</div>`);
+      }).join("");
+    }
     case "all":return ordered().map(p=>{
       const v=ballot().find(v=>v.voterId===p.id);
       return line(label(p)+" → "+label(player(v?.targetId)),btn("edit",t("edit"),"link",p.id));
@@ -266,7 +301,7 @@ function render(reset=false){
   }
   root.innerHTML=`<div class="shell ${screen()==="home"?"landing":"playing"}">${header()}
     <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():setup()}</main>
-    <footer><span>${DB.preview?"Preview · ":""}v0.3.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
+    <footer><span>${DB.preview?"Preview · ":""}v0.4.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
   syncNames();
   if(innerWidth>=760 && document.querySelector("#options"))document.querySelector("#options").open=true;
   if(game?.phase==="Discussion" && game.timer?.end && document.querySelector("#time")){
@@ -412,7 +447,7 @@ async function action(a,id,el){
     }
     case "finish":{
       const out=game.phase==="Runoff"?E.finalResult(game):E.rank(game)[0]?.id;
-      if(!out || !confirm(t("eliminate")+" · "+player(out).name+"?"))return;
+      if(!out || !confirm(t("eliminate")+" · "+player(out).name+roleSuffix(player(out))+"?"))return;
       return advance();
     }
     case "advance":return advance();
@@ -429,7 +464,7 @@ async function action(a,id,el){
       }
       el.insertAdjacentHTML("beforeend",icon("check"));
       const button=root.querySelector('[data-a="cast"]');
-      button.disabled=false;button.innerHTML=t("vote")+" "+t("for")+" "+esc(player(id).name)+icon("next");return;
+      button.disabled=false;button.innerHTML=t("vote")+" "+t("for")+" "+named(player(id))+icon("next");return;
     }
     case "cast":E.cast(game,currentVoter().id,selected);resetSelection();saveGame();break;
     case "cancel":resetSelection();break;
@@ -444,7 +479,7 @@ async function action(a,id,el){
     case "home":case "again":
       await saveGame();
       names=game.players.map(p=>p.name).join("\n");
-      if(a==="again")for(const key of Object.keys(E.defaults))prefs[key]=game.settings[key];
+      if(a==="again")for(const key of Object.keys(E.defaults))if(key!=="masterMode")prefs[key]=game.settings[key];
       return setGame(null);
     default:return;
   }
@@ -482,6 +517,24 @@ document.addEventListener("change",async ev=>{
   if(k==="ben"){game.ben=el.value;saveGame();return}
   if(k==="preset"){preview=E.createPreview(roster(),el.value);revealed=false;render();return}
   if(!k || !Object.hasOwn(prefs,k))return;
+  if(k==="masterMode"){
+    if(game){
+      game.settings.masterMode=el.checked;
+      saveGame();
+      const grid=root.querySelector(".grid");
+      const scroll=grid?.scrollTop||0;
+      const expanded=root.querySelector(".codex[open]");
+      render();
+      if(grid)root.querySelector(".grid").scrollTop=scroll;
+      if(expanded)root.querySelector(".codex").open=true;
+      if(!menu)root.querySelector('[data-key="masterMode"]')?.focus({preventScroll:true});
+    }else{
+      prefs.masterMode=el.checked;
+      DB.setSetting("settings",prefs).catch(failed);
+    }
+    for(const input of document.querySelectorAll('[data-key="masterMode"]'))input.checked=el.checked;
+    return;
+  }
   if(k==="lockTimeoutSec" || k==="protectedModeEnabled"){
     const cfg=game?.settings||prefs;
     if(k==="protectedModeEnabled")cfg.protectedModeEnabled=el.checked;

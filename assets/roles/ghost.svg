@@ -1,12 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
-<title>Fantasma</title>
-<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
-<style>.cut{fill:#101422}.gem{fill:#a6d9e8}</style>
-<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
-<path fill="none" stroke="#a6d9e8" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
-<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
-<g fill="url(#iv)">
-<path d="M17 72Q24 62 22 46Q21 27 40 24Q59 27 58 46Q56 62 63 72L51 66 46 77 39 69 29 76 27 64Z"/>
-<path d="M27 45Q28 29 40 30Q54 30 53 45L51 54 46 56 45 62H35L34 56 29 54zM24 68l5-12v7zM56 68l-5-12v7z" class="cut"/>
-<path class="gem" d="M30 42l8 3-3 7-5-3zM50 42l-8 3 3 7 5-3zM40 50l3 6h-6z"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fantasma</title>
+  <path d="M8 88Q15 70 16 39C16 -5 76 -6 78 38Q79 52 92 50Q89 64 77 66Q79 76 94 79Q78 94 61 82Q58 92 45 96Q42 83 33 80Q23 88 8 88Z" fill="#e5f4ff" stroke="#101422" stroke-width="3"/>
+  <path d="M24 49Q18 73 16 82L34 74Q47 80 47 89L59 74Q72 86 87 81Q67 72 69 54Q60 76 48 71Q40 69 33 63L26 68Z" fill="#96b5d5" stroke="none" stroke-width="3"/>
+  <path d="M31 30C39 29 38 49 30 48C23 47 24 31 31 30ZM55 29C65 27 63 48 55 48C47 48 48 30 55 29ZM41 51C50 49 51 65 43 64C36 64 35 52 41 51Z" fill="#101422" stroke="#101422" stroke-width="1.5"/>
+  <path fill="#e5f4ff" transform="translate(9 24) scale(0.7)" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
+  <path fill="#e5f4ff" transform="translate(87 14) scale(0.8)" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
 </svg>
