@@ -1,18 +1,15 @@
 {
-  "name": "Nightflow | The Werewolf Engine",
-  "short_name": "Nightflow",
-  "description": "Assistente moderatore per Lupus in Tabula",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#091120",
-  "theme_color": "#0a152c",
-  "lang": "it",
-  "icons": [
-    {
-      "src": "./icons/icon.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+  "name":"Nightflow | The Werewolf Engine",
+  "short_name":"Nightflow",
+  "description":"Assistente del narratore per partite dal vivo",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#0b1422",
+  "theme_color":"#0b1422",
+  "lang":"it",
+  "icons":[
+    {"src":"./icons/nightflow-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/nightflow-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
   ]
 }

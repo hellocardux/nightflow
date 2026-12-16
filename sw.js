@@ -1,55 +1,31 @@
-const CACHE_NAME = "cardux-v3";
-const OFFLINE_ASSETS = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./assets/roles/villager.png",
-  "./assets/roles/seer.png",
-  "./assets/roles/werewolf.png",
-  "./assets/roles/medium.png",
-  "./assets/roles/possessed.png",
-  "./assets/roles/bodyguard.png",
-  "./assets/roles/mason.png",
-  "./assets/roles/werehamster.png",
-  "./assets/roles/mythomaniac.png",
+const prefix="nightflow:"+self.registration.scope+":";
+const version=prefix+"0.2.1";
+const assets=[
+  "./","./index.html","./styles.css","./app.js","./engine.js","./storage.js","./i18n.js","./manifest.webmanifest",
+  "./icons/icon.svg","./icons/nightflow-192.png","./icons/nightflow-512.png","./assets/cover/village.webp",
+  ...["Inter_400Regular","Inter_700Bold","Lora_700Bold"].map(k=>"./assets/fonts/"+k+".ttf"),
+  ...["villager","werewolf","bodyguard","seer","medium","possessed","mason","werehamster","mythomaniac","hidden"].map(k=>"./assets/roles/"+k+".svg")
 ];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(OFFLINE_ASSETS)));
-  self.skipWaiting();
+self.addEventListener("install",event=>{
+  event.waitUntil(caches.open(version).then(cache=>cache.addAll(assets.map(path=>new Request(path,{cache:"reload"})))));
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : Promise.resolve())))),
-  );
-  self.clients.claim();
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()) if(key.startsWith(prefix) && key!==version) await caches.delete(key);
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") {
-    return;
-  }
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== "basic") {
-            return response;
-          }
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"));
-    }),
-  );
+self.addEventListener("fetch",event=>{
+  const request=event.request;
+  if(request.method!=="GET" || !request.url.startsWith(self.registration.scope))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(version);
+    const cached=await cache.match(request);
+    if(cached)return cached;
+    try{return await fetch(request)}
+    catch(err){
+      if(request.mode==="navigate")return await cache.match("./index.html");
+      throw err;
+    }
+  })());
 });

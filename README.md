@@ -1,76 +1,60 @@
-﻿# Nightflow | The Werewolf Engine 🐺🌙
+# Nightflow · 0.2.1
 
-<div align="center">
-  <img src="assets/cover/nightflow-cover.png" alt="Nightflow Cover" width="100%">
-  <br><br>
-  <img src="icons/icon.svg" alt="App Icon" width="64">
-</div>
+![Un lupo osserva il villaggio sotto la luna](assets/cover/village.webp)
 
-**Nightflow** è un'applicazione web mobile-first pensata per agire come **Assistente Moderatore** nelle partite dal vivo del noto party-game a ruoli nascosti (stile *Lupus in Tabula* o *Werewolf*).
+Assistente del narratore per partite dal vivo con 8–24 giocatori. L’app è bilingue, funziona nel browser e conserva le partite sul dispositivo. Non richiede account.
 
-Il progetto nasce con l'obiettivo di snellire drasticamente il lavoro del narratore (moderatore) eliminando carta, penna e confusione durante le delicate fasi notturne, garantendo precisione nel tally dei voti e nell'applicazione delle regole speciali.
+## Avvio rapido
 
----
+Dalla radice del progetto esegui il comando seguente oppure usa `avvia-app.bat` su Windows.
 
-## 🚀 Caratteristiche Principali
+```sh
+python -m http.server 5173 --bind 127.0.0.1
+```
 
-*   **PWA Installabile e 100% Offline**: L'intera app è lato client. Una volta installata, può funzionare in luoghi senza connessione internet (cantine, boschi, baite). Non c'è un backend e nessun dato viene inviato su server remoti.
-*   **Gestione Flusso Guidato**: Modera automaticamente i passaggi da Notte a Giorno, dal Voto all'Esecuzione. Prompts a schermo aiutano il narratore a non dimenticare le chiamate dei ruoli ("Veggente svegliati", "Lupi scegliete").
-*   **Ruoli e Regole Integrate**: Supporta pienamente interazioni complesse (es. la Guardia che non può auto-proteggersi, il Criceto Mannaro immune ai Lupi, il Mitomane).
-*   **Sistema di Tallying**: Una comoda matrice per raccogliere rapidamente il voto di ogni giocatore vivo durante l'arringa diurna per l'esecuzione.
-*   **Archivio Partite e Storage Triplo**: IndexedDB locale per l'archiviazione a lungo termine, con graceful fallback a localStorage o In-Memory. Permette anche Import/Export via JSON.
-*   **i18n (IT / EN)**: Completamente localizzata in Italiano e Inglese.
-*   **Privacy & "Screen Lock"**: Modalità protetta attivabile dal Master (via long-press) per nascondere i dati sensibili dello schermo da occhi indiscreti durante la notte.
+Apri [la pagina locale](http://127.0.0.1:5173/). Premi **Prova con 12 nomi**, poi **Verifica i ruoli**. Puoi cambiare mazzo, rimescolare e mostrare le assegnazioni prima di iniziare. Per una partita reale inserisci i nomi in ordine di posto, in senso orario. Due nomi uguali si distinguono dal posto.
 
-## 📦 Installazione e Hosting
+La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.2.1.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
 
-Nightflow è progettata come applicazione serverless e statica (HTML/JS/CSS puri). Può essere hostata ovunque e servita semplicemente.
+## Partita
 
-### Su GitHub Pages (Consigliato)
+- La protezione predefinita copre lo schermo dopo 60 secondi. Puoi scegliere 30, 60 o 300 secondi oppure il blocco manuale. Un passaggio in background copre comunque la partita. Tieni premuto per 900 ms o usa la conferma alternativa. Il blocco protegge dagli sguardi accidentali. I dati locali e gli export non sono cifrati.
+- Leggi la chiamata e seleziona un posto o **Nessuno**. Il Veggente riceve subito il responso privato. Le chiamate restano in copione per i fantasmi, che non usano poteri. Il riepilogo consente di correggere una scelta prima della fine della notte.
+- L’opzione della prima notte risparmia il tavolo. Altrimenti i Lupi scelgono un giocatore vivo che non sia Lupo. Dalla seconda notte la Guardia può proteggere un altro giocatore. Il Criceto è immune ai Lupi. Se individuato dal Veggente, muore soltanto insieme a una vittima effettiva dei Lupi.
+- I Massoni si riconoscono alla prima notte. Dalla seconda il Medium conosce l’esito dell’ultimo voto. Alla fine della seconda il Mitomane può copiare un Lupo o il Veggente. Se ci sono due Veggenti, condividono la singola scelta prevista dal regolamento dell’app.
+- Tutti i votanti, fantasmi compresi, indicano un vivo. Si parte dal posto successivo al Benvenuto. A parità prevale il posto più vicino in senso orario, a partire dal Benvenuto. Il riepilogo permette di correggere i voti prima di confermare l’eliminazione.
+- Gli umani vincono eliminando i Lupi. I Lupi vincono raggiungendo la parità con gli umani. L’Indemoniato conta come umano ma vince con i Lupi. Il Criceto è escluso dal conteggio e vince da solo se ancora vivo al termine.
+- **Annulla** ripristina una transizione di fase. A partita finita puoi ripartire dallo stesso elenco, verificare i posti e generare nuovi ruoli.
 
-1. Vai su **Settings > Pages** del repository su GitHub.
-2. Sotto **Build and deployment**, seleziona \Deploy from a branch\.
-3. Scegli il branch \main\ e la root \/\, poi salva.
-4. Visita l'URL generato. Dal browser mobile (Chrome/Safari) ti verrà proposto di installarla nella Home ("Aggiungi a schermata Home").
+## Dati e aggiornamenti
 
-### Uso Locale
+L’app riusa gli archivi `cardux-db` e `cardux:` della 0.1.1 sulla stessa origine. Preferisce IndexedDB, poi localStorage e infine la memoria temporanea. In caso di problemi esportare la partita prima di chiudere. In **Archivio** si può importare un file JSON o incollare il contenuto. L’import crea una copia con nuovo ID e senza cronologia di annullamento. I file con assegnazioni incompatibili vengono rifiutati. Le partite precedenti già salvate localmente mantengono le assegnazioni originali.
 
-Dato che i Service Worker richiedono HTTPS o \localhost\, non aprire semplicemente \index.html\. Usa un server HTTP locale:
+Per l’installazione PWA usare HTTPS o localhost. Attendere **Disponibile offline** dopo la prima apertura online. A ogni nuova versione aggiornare il suffisso della cache in `sw.js` e l’elenco delle risorse, poi chiudere le vecchie schede e riaprire l’app. Prima di un rilascio verificare l’aggiornamento della cache e la ripresa offline su dispositivo.
 
-\\\ash
-# Con Python
-python -m http.server 5173
+## Sviluppo e prove
 
-# O con Node/npx
-npx serve .
-\\\
+Nessuna dipendenza di runtime o build per il sito statico. `app.js` gestisce l’interfaccia, `engine.js` regole e transizioni, `storage.js` persistenza e importazione, `i18n.js` testi italiani e inglesi. Le icone vettoriali sono in `assets/roles`. I font locali Inter e Lora mantengono le licenze OFL in `assets/fonts`.
 
-Poi apri \http://localhost:5173\. L'app include un file \vvia-app.bat\ per Windows che automatizza questo passaggio via Python.
+```sh
+node --test
+node scripts/preview.mjs
+```
 
-## 🛠️ Stack Tecnologico
+### Verifica al tavolo prima della pubblicazione
 
-Questo progetto adotta deliberatamente un approccio **Zero-Build, Vanilla JS** molto leggero.
+Coinvolgere tre narratori. Per ogni prova annotare dispositivo, lingua, numero di giocatori, tempo di voto, correzioni, aiuti richiesti e rivelazioni involontarie. Confrontare con la 0.1.1 a parità di gruppo.
 
-*   **Unico JavaScript** (\pp.js\): Nessun framework tipo React, Vue o Svelte. L'intera logica (stato interno, rendering DOM, regole e traduzioni) vive all'interno di un unico file altamente strutturato.
-*   **Vanilla CSS** (\styles.css\): Zero preprocessori o Tailwind. Solo le moderne custom properties e Grid/Flexbox per un layout rigorosamente mobile-first.
+1. Preparare 8, 12 o 24 posti. Provare due omonimi e una modifica dopo la prima distribuzione.
+2. Completare due cicli con timer acceso, correzione di un voto, blocco per inattività e ripresa dopo una ricarica. Provare un pareggio e una Guardia eliminata.
+3. Chiudere la PWA, disattivare la connessione e riaprire. Provare importazione, ritorno all’archivio e nuova partita.
+4. Registrare se tutti e tre completano due cicli senza aiuti e senza mostrare ruoli privati.
 
-## 🎭 Ruoli Supportati (Ruleset V1 IT)
+## Modifiche rispetto alla 0.1.1
 
-*   **Umani Base**: Villager (Villico), Seer (Veggente).
-*   **Lupi Base**: Werewolf (Lupo Mannaro).
-*   **Ruoli Speciali**:
-    *   **Bodyguard** (Guardia del Corpo): Protegge una vittima prima dei lupi (non se stesso).
-    *   **Masons** (Massoni): Si riconoscono nella prima notte.
-    *   **Medium** (Medium): Scopre l'allineamento del linciato del giorno prima.
-    *   **Possessed** (Indemoniato): Umano allineato per la vittoria con i lupi.
-    *   **Mythomaniac** (Mitomane): Copia il ruolo a fine Notte 2. Diventa Lupo/Veggente solo se il bersaglio lo è, altrimenti resta umano.
-    *   **Werehamster** (Criceto Mannaro): Fazione solitaria: Immune ai Lupi, ma muore di colpo se il Veggente lo ispeziona. Vince da solo a fine partita.
+- **0.1.2** — Correzioni al motore, alle assegnazioni e al blocco automatico.
+- **0.1.3** — Moduli ES, salvataggi, timer indipendente dalla vista, importazione come copia e cache dedicata.
+- **0.2.0** — Chiamate guidate, annuncio pubblico, correzione dei voti, riepilogo e rivincita.
+- **0.2.1** — Marchio, illustrazione, icone, temi Blu notte e Nebbia rossa, font locali e anteprima autonoma.
 
-## 🤝 Contribuzione
-
-Feedback, pull requests per nuove feature, fix a bug sfuggenti nel ruleset o aggiunte di nuovi ruoli sono benvenuti. Se volete estendere i ruoli, la modifica si applica principalmente in \pp.js\ estendendo l'oggetto \ROLE_DEFS\ e la logica della fase Notte (\
-esolveNight\).
-
----
-Un progetto meta-ludico di *Massimo Cardolicchio* - © 2026
-
+Un progetto di [Massimo Cardolicchio](https://cardux.it).
