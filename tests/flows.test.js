@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as E from "../engine.js";
 import * as DB from "../storage.js";
-import {text} from "../i18n.js";
+import {text,handbook} from "../i18n.js";
 import {readFileSync,existsSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 
@@ -57,11 +57,11 @@ test("inactive guard is called but has no selectable target",()=>{
   assert.ok(E.calls(g).includes("bodyguard"));
   assert.equal(E.targets(g,"bodyguard").length,0);
 });
-test("two cycles preserve saved state for small, standard and large groups",()=>{
+test("single ballot - two cycles preserve saved state for small, standard and large groups",()=>{
   for(const n of [8,12,24]){
-    let g=start(n);
+    let g=start(n,{votingMode:"single"});
     for(let i=1;i<=2;i++){
-      g=E.advance(E.advance(g));
+      g=E.advance(E.advance(E.advance(g)));
       for(const voter of E.vote1Voters(g)) E.cast(g,voter.id,E.active(g,"villager")[0].id);
       g=DB.validate(E.advance(g));
       assert.equal(g.phase,"Execution");
@@ -73,18 +73,18 @@ test("two cycles preserve saved state for small, standard and large groups",()=>
   }
 });
 test("correcting a vote changes the tally without adding a voter",()=>{
-  const g=E.advance(E.advance(start()));
+  const g=E.advance(E.advance(E.advance(start())));
   const [a,b,c]=g.players;
   E.cast(g,a.id,b.id); E.cast(g,a.id,c.id);
-  assert.equal(E.rank(g).length,1);assert.equal(E.rank(g)[0].id,c.id);
+  assert.equal(E.rank(g).filter(r=>r.count).length,1);assert.equal(E.rank(g)[0].id,c.id);
   c.status="Ghost";assert.throws(()=>E.cast(g,b.id,c.id));
 });
-test("timer uses a deadline, leaves the ballot paused on undo",()=>{
+test("timer uses a deadline, leaves discussion paused on undo",()=>{
   const g=E.advance(E.advance(start()));
   g.timer={end:Date.now()+10000};
   assert.equal(E.remaining(g,g.timer.end-1200),2);
   assert.equal(E.remaining(g,g.timer.end+1),0);
-  for(const p of g.players)E.cast(g,p.id,g.players[0].id);
+  assert.equal(g.phase,"Discussion");
   const next=E.advance(g);
   assert.equal(next.timer,null);
   assert.equal(next.undo.snapshot.timer.end,undefined);
@@ -118,7 +118,11 @@ test("an archive import never overwrites the original",async()=>{
 });
 test("UI translations cover both languages and all night calls",()=>{
   for(const [key,pair] of Object.entries(text))assert.ok(pair.length===2 && pair.every(s=>s.trim()),key);
-  for(const id of E.roles)assert.ok(text[id] && text["info_"+id]);
+  for(const id of E.roles){
+    assert.ok(text[id]);
+    assert.equal(handbook[id].length,4,id);
+    for(const section of handbook[id])assert.ok(section.length===2 && section.every(s=>s.trim()),id);
+  }
   const g=start(16);
   for(const n of [1,2,3]){
     g.counters.nightNumber=n;

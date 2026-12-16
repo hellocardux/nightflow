@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><title>Veggente</title><g stroke="#AACCE9" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17Q16 2 29 17Q16 32 3 17Z M16 6V3 M7 9 5 6 M25 9 27 6 M16 28V30"/><circle cx="16" cy="17" r="5"/><path d="M16 14l2 3-2 3-2-3z" fill="#EABE74" stroke="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
+<title>Veggente</title>
+<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
+<style>.cut{fill:#101422}.gem{fill:#a6d9e8}</style>
+<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
+<path fill="none" stroke="#a6d9e8" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
+<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
+<g fill="url(#iv)">
+<path d="M40 22l3 11-3 6-3-6zM40 78l-3-10 3-5 3 5zM19 30l10 8-4 1zM61 30 51 38l4 1zM20 71l9-8-4-1zM60 71l-9-8 4-1z" class="gem"/>
+<path d="M12 49Q40 20 68 49Q40 80 12 49Z"/>
+<path d="M18 49Q40 30 62 49Q40 69 18 49Z" class="cut"/>
+<circle cx="40" cy="49" r="10" class="gem"/><path d="M40 40Q33 49 40 58Q47 49 40 40" class="cut"/>
+<circle cx="44" cy="45" r="2"/></g>
+</svg>

@@ -1,4 +1,4 @@
-# Nightflow · 0.2.1
+# Nightflow · 0.3.0
 
 ![Un lupo osserva il villaggio sotto la luna](assets/cover/village.webp)
 
@@ -14,15 +14,18 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Apri [la pagina locale](http://127.0.0.1:5173/). Premi **Prova con 12 nomi**, poi **Verifica i ruoli**. Puoi cambiare mazzo, rimescolare e mostrare le assegnazioni prima di iniziare. Per una partita reale inserisci i nomi in ordine di posto, in senso orario. Due nomi uguali si distinguono dal posto.
 
-La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.2.1.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
+La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.3.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
 
 ## Partita
 
-- La protezione predefinita copre lo schermo dopo 60 secondi. Puoi scegliere 30, 60 o 300 secondi oppure il blocco manuale. Un passaggio in background copre comunque la partita. Tieni premuto per 900 ms o usa la conferma alternativa. Il blocco protegge dagli sguardi accidentali. I dati locali e gli export non sono cifrati.
+- **Nascondi automaticamente** è disattivato di default. In **Opzioni partita** scegli la preferenza iniziale. Dal menu puoi cambiarla per la sola partita in corso. Se attivo, lo schermo si copre al cambio app o dopo 30, 60 o 300 secondi di inattività. Ogni interazione riavvia il conto. Il lucchetto manuale rimane disponibile. Tieni premuto per 900 ms o usa la conferma alternativa per scoprire lo schermo. I dati locali e gli export non sono cifrati.
+- Apri il libro per consultare le nove schede dei ruoli. Ogni scheda contiene obiettivo, tempi di intervento, istruzioni per il narratore e un esempio.
 - Leggi la chiamata e seleziona un posto o **Nessuno**. Il Veggente riceve subito il responso privato. Le chiamate restano in copione per i fantasmi, che non usano poteri. Il riepilogo consente di correggere una scelta prima della fine della notte.
 - L’opzione della prima notte risparmia il tavolo. Altrimenti i Lupi scelgono un giocatore vivo che non sia Lupo. Dalla seconda notte la Guardia può proteggere un altro giocatore. Il Criceto è immune ai Lupi. Se individuato dal Veggente, muore soltanto insieme a una vittima effettiva dei Lupi.
 - I Massoni si riconoscono alla prima notte. Dalla seconda il Medium conosce l’esito dell’ultimo voto. Alla fine della seconda il Mitomane può copiare un Lupo o il Veggente. Se ci sono due Veggenti, condividono la singola scelta prevista dal regolamento dell’app.
-- Tutti i votanti, fantasmi compresi, indicano un vivo. Si parte dal posto successivo al Benvenuto. A parità prevale il posto più vicino in senso orario, a partire dal Benvenuto. Il riepilogo permette di correggere i voti prima di confermare l’eliminazione.
+- **Discussione**. Parlano solo i vivi. I fantasmi ascoltano senza comunicare o rivelare il ruolo, di notte chiudono gli occhi e possono vincere con la fazione. Il timer è facoltativo e parte da tre minuti nelle nuove installazioni.
+- **Due turni con arringhe** è la modalità iniziale e segue la votazione del [regolamento di Lupus in Tabula](https://www.dvgiochi.com/giochi/lupusintabula/download/LupusInTabulaITARules.pdf). Partendo dal posto successivo al Benvenuto, tutti indicano un vivo. I fantasmi lo fanno in silenzio. I due più votati si difendono. Gli altri vivi votano in segreto e mostrano i gettoni contemporaneamente. Registra solo i due totali. Le parità si risolvono in senso orario dal Benvenuto, anche per scegliere il secondo indiziato se il primo riceve tutti i voti.
+- Con **Voto unico con fantasmi**, variante rapida usata anche per riprendere i salvataggi della 0.2.1, il primo voto decide direttamente l’eliminazione.
 - Gli umani vincono eliminando i Lupi. I Lupi vincono raggiungendo la parità con gli umani. L’Indemoniato conta come umano ma vince con i Lupi. Il Criceto è escluso dal conteggio e vince da solo se ancora vivo al termine.
 - **Annulla** ripristina una transizione di fase. A partita finita puoi ripartire dallo stesso elenco, verificare i posti e generare nuovi ruoli.
 
@@ -56,5 +59,6 @@ Coinvolgere tre narratori. Per ogni prova annotare dispositivo, lingua, numero d
 - **0.1.3** — Moduli ES, salvataggi, timer indipendente dalla vista, importazione come copia e cache dedicata.
 - **0.2.0** — Chiamate guidate, annuncio pubblico, correzione dei voti, riepilogo e rivincita.
 - **0.2.1** — Marchio, illustrazione, icone, temi Blu notte e Nebbia rossa, font locali e anteprima autonoma.
+- **0.3.0** — Copertura automatica facoltativa, discussione separata, doppio voto, guida bilingue e icone gotiche.
 
 Un progetto di [Massimo Cardolicchio](https://cardux.it).

@@ -77,12 +77,14 @@ function validate(data,strict=true){
   if(strict) requireValid(!E.assignmentWarnings(g.players).length);
   g.players.sort((a,b)=>a.seatIndex-b.seatIndex);
   if(["Clues","Vote2"].includes(g.phase)) g.phase=g.current?.vote1?.lynchedId?"Execution":"Vote1";
-  requireValid(["Night","Day","Vote1","Execution","Ended"].includes(g.phase));
+  requireValid(["Night","Day","Discussion","Vote1","Defense","Runoff","Execution","Ended"].includes(g.phase));
   requireValid(Number.isSafeInteger(g.counters.nightNumber) && g.counters.nightNumber>0 && Number.isSafeInteger(g.counters.dayNumber) && g.counters.dayNumber>=0);
   requireValid(Array.isArray(g.eventLog) && g.eventLog.every(ev=>ev && typeof ev.type==="string" && Number.isFinite(Date.parse(ev.timestamp))));
   requireValid(Number.isFinite(Date.parse(g.createdAt)) && Number.isFinite(Date.parse(g.updatedAt)));
   if(g.phase==="Ended") requireValid(["werehamster","humans","wolves"].includes(g.outcome?.winner));
-  g.settings={...E.defaults,...g.settings};
+  // Saves from 0.2.1 keep their original one-ballot rule, including mid-vote.
+  g.settings={...E.defaults,votingMode:"single",...g.settings};
+  requireValid(["two","single"].includes(g.settings.votingMode));
   requireValid(typeof g.settings.protectedModeEnabled==="boolean" && typeof g.settings.firstNightModeratorKilledEnabled==="boolean");
   requireValid([30,60,300].includes(g.settings.lockTimeoutSec));
   const sec=Number(g.settings.discussionTimerSec);
@@ -100,6 +102,19 @@ function validate(data,strict=true){
   requireValid(new Set(ballot.votes.map(v=>v.voterId)).size===ballot.votes.length);
   for(const v of ballot.votes) requireValid(ids.has(v.voterId) && ids.has(v.targetId) && (g.phase!=="Vote1" || E.getPlayer(g,v.targetId).status==="Alive"));
   requireValid(!ballot.lynchedId || ids.has(ballot.lynchedId));
+  if(["Defense","Runoff"].includes(g.phase)){
+    const final=ballot.final;
+    requireValid(g.settings.votingMode==="two" && !ballot.lynchedId && final);
+    requireValid(Array.isArray(final.ids) && final.ids.length===2 && new Set(final.ids).size===2);
+    requireValid(Array.isArray(final.counts) && final.counts.length===2 && final.counts.every(n=>Number.isSafeInteger(n) && n>=0));
+    const voters=E.vote1Voters(g);
+    requireValid(ballot.votes.length===voters.length && voters.every(p=>ballot.votes.some(v=>v.voterId===p.id)));
+    requireValid(ballot.votes.every(v=>E.getPlayer(g,v.targetId)?.status==="Alive"));
+    const ranked=E.rank(g);
+    requireValid(final.ids.every((id,i)=>id===ranked[i]?.id));
+    const total=final.counts[0]+final.counts[1];
+    requireValid(total<=E.finalVoters(g).length && (g.phase==="Runoff" || total===0));
+  }
   if(g.phase==="Execution")requireValid(E.getPlayer(g,ballot.lynchedId)?.status==="Dead");
   if(g.timer)requireValid((Number.isFinite(g.timer.end) && g.timer.end>0) || (Number.isFinite(g.timer.left) && g.timer.left>=0 && g.timer.left<=3600));
   g.step=Number.isInteger(g.step) && g.step>=0 && g.step<E.calls(g).length?g.step:0;

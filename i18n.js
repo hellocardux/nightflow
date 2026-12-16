@@ -1,5 +1,36 @@
 // Italian and English stay adjacent so missing translations are easy to spot.
 const text={
+  autoHide:["Nascondi automaticamente","Auto-hide screen"],
+  idle:["Dopo quanto tempo di inattività?","Hide after inactivity"],
+  autoOn:["Lo schermo si copre dopo un periodo di inattività o quando cambi app. Ogni tocco riavvia il conto.","Covers the screen when idle or switching apps. Each tap restarts the countdown."],
+  autoOff:["Lo schermo resta visibile finché non premi il lucchetto.","The screen stays visible until you tap the lock."],
+  votingMode:["Votazione diurna","Daytime voting"],
+  two:["Due turni con arringhe","Two rounds with defenses"],
+  single:["Voto unico con fantasmi","Single ballot with ghosts"],
+  twoHelp:["I fantasmi indicano un sospetto in silenzio. Solo i vivi non indiziati votano nel ballottaggio.","Ghosts silently nominate a suspect. Only living non-suspects vote in the runoff."],
+  singleHelp:["Variante rapida di Nightflow. Anche i fantasmi votano per l’eliminazione diretta, senza arringhe.","Nightflow house rule. Ghosts also vote for direct elimination, with no defense round."],
+  ruleFlow:["Solo i vivi discutono. Poi chiama i posti a partire da quello successivo al Benvenuto, in senso orario. Si può indicare solo un vivo. In parità prevale il più vicino in senso orario, a partire dal posto del Benvenuto.","Only living players debate. Call each seat clockwise, starting after Benvenuto. Only living players may be named. Break ties clockwise starting at Benvenuto’s seat."],
+  ghostTitle:["Fantasmi al tavolo","Ghosts at the table"],
+  ghostRules:["Dall’annuncio dell’eliminazione, il fantasma resta in silenzio e tiene segreto il suo ruolo. Di notte chiude gli occhi e perde i poteri. Durante il dibattito ascolta senza suggerire risposte. Quando lo chiami per il primo voto, indica un vivo o posa il gettone, senza motivare la scelta. Può ancora vincere con la propria fazione.","From the announcement of elimination, a ghost stays silent and keeps their role secret. At night they close their eyes and lose their powers. During debate they listen without giving hints. When called to vote in the first round, they point to a living player or place a token without explanation. They can still win with their team."],
+  twoExample:["Esempio con 8 vivi e 2 fantasmi. Raccogli 10 indicazioni. I due più votati si difendono, poi votano in segreto gli altri 6 vivi. Se solo un nome riceve voti, il secondo posto si assegna per vicinanza al Benvenuto tra gli altri vivi.","Example with 8 living players and 2 ghosts. Collect 10 nominations. The top two defend themselves, then the other 6 living players vote in secret. If one name gets all votes, fill the second spot by clockwise proximity to Benvenuto among the other living players."],
+  ghostRead:["Chi è stato eliminato resta in silenzio. Al primo voto, quando vi chiamo, indicate una persona viva senza commentare.","Eliminated players, stay silent. In the first round, point to a living player when called, without comment."],
+  ghostTurn:["Fantasma · Chiedi solo un gesto, senza spiegazioni.","Ghost · Ask for a silent gesture only."],
+  Discussion:["Discussione","Discussion"],DiscussionClosed:["Fine discussione","Discussion ended"],
+  debateRead:["Ora parlano solo i vivi. I fantasmi ascoltano senza commentare, fare cenni o rivelare il ruolo. Vi chiamerò quando sarà il momento di votare.","Only the living may speak. Ghosts listen without comments, hints or revealing their roles. I’ll call you when it’s time to vote."],
+  beginNomination:["Scegli gli indiziati","Start nominations"],beginSingle:["Apri il voto unico","Start single ballot"],
+  nominations:["Scelta degli indiziati","Nominations"],
+  suspects:["I due indiziati","The two suspects"],
+  Defense:["Arringhe","Defenses"],DefenseClosed:["Fine arringhe","Defenses ended"],
+  paw:["Impronta","Paw print"],tuft:["Ciuffo di peli","Tuft of fur"],finalTitle:["Voto segreto","Secret ballot"],
+  defend:["Avete una breve arringa a testa. Tutti gli altri ascoltano senza intervenire.","Each of you has a brief defense. Everyone else listens without interrupting."],
+  Runoff:["Ballottaggio","Runoff"],RunoffClosed:["Fine ballottaggio","Runoff closed"],
+  beginFinal:["Apri il ballottaggio","Open runoff"],
+  finalRead:["I fantasmi e i due indiziati si astengono. Tutti gli altri scelgono in segreto uno dei due. Al mio via mostrate insieme i gettoni.","Ghosts and both suspects abstain. Everyone else, choose one of the two in secret. Reveal your tokens together on my signal."],
+  finalHint:["Dopo la rivelazione, registra soltanto i totali.","After the reveal, enter only the totals."],
+  eligible:["Aventi diritto","Eligible voters"],plus:["Aggiungi un voto","Add a vote"],minus:["Togli un voto","Remove a vote"],
+  objective:["Obiettivo","Goal"],timing:["Quando agisce","Timing"],moderatorGuide:["Come moderare","How to moderate"],example:["Esempio al tavolo","Example at the table"],
+  roleGuide:["Guida ai ruoli","Role guide"],dayGuide:["Discussione e voto","Discussion and voting"],
+  ghost:["Fantasma","Ghost"],during:["Durante la partita","During play"],privacy:["Visibilità","Privacy"],
   menu:["Menu","Menu"],
   home:["Inizio","Home"],settings:["Impostazioni","Settings"],guide:["Guida","Guide"],archive:["Archivio","Archive"],
   intro:["Assistente del narratore","Narrator’s assistant"],hero:["Nuova partita","New game"],game:["Partita","Game"],demo:["Prova con 12 nomi","Try 12 names"],
@@ -53,20 +84,69 @@ const text={
   humans:["Vince il villaggio","The village wins"],wolves:["Vincono i Lupi","The wolves win"],hamsterWins:["Vince il Criceto mannaro","The Werehamster wins"],
   Alive:["Vivo","Alive"],Dead:["Eliminato","Eliminated"],Ghost:["Fantasma","Ghost"],table:["Tavolo","Table"],log:["Registro","Log"],undo:["Annulla","Undo"],leave:["Torna all’inizio","Back to home"],
   GameStarted:["Partita iniziata","Game started"],NightResolved:["Fine notte","Night ended"],DayAnnounced:["Annuncio del giorno","Day announced"],Vote1Closed:["Chiusura voto","Voting closed"],ExecutionConfirmed:["Verdetto confermato","Verdict confirmed"],
-  ruleFlow:["Inserisci i posti in senso orario. Ogni notte leggi le chiamate anche per i fantasmi, che non usano poteri. Di giorno annuncia solo le vittime. Tutti votano, anche i fantasmi, a partire dal posto successivo al Benvenuto. Sono eleggibili solo i vivi. In parità prevale il più vicino in senso orario al Benvenuto, partendo dal suo posto.","Enter seats clockwise. Read night calls even for ghosts, who have no powers. Announce only the victims. Everyone votes, including ghosts, starting after Benvenuto. Only living players are targets. Ties go to the closest seat clockwise from Benvenuto, including their seat."],
   ruleWin:["Il villaggio vince eliminando i Lupi. I Lupi vincono raggiungendo la parità con gli umani. Il Criceto non conta per la parità e se resta vivo vince da solo.","The village wins by eliminating the wolves. Wolves win at parity with humans. The hamster is excluded from parity and wins alone if still alive at the end."],
-  info_villager:["Nessun potere. Aiuta il villaggio.","No power. Help the village."],info_seer:["Controlla un giocatore ogni notte.","Check one player each night."],
-  info_werewolf:["Fino a tre. Scegliete insieme una vittima.","Up to three. Choose one victim together."],
-  info_mason:["In coppia. Si riconoscono la prima notte.","A pair. Recognize each other on night one."],
-  info_medium:["Dalla seconda notte scopre se l’ultimo eliminato al voto era Lupo.","From night two, learn whether the last player voted out was a wolf."],
-  info_bodyguard:["Dalla seconda notte protegge un altro giocatore.","From night two, protect another player."],
-  info_werehamster:["Immune ai Lupi. Se visto dal Veggente, muore solo insieme a una vittima dei Lupi.","Immune to wolves. If seen by the Seer, dies only alongside a wolf victim."],
-  info_possessed:["Conta come umano ma vince con i Lupi.","Counts as human but wins with wolves."],
-  info_mythomaniac:["A fine seconda notte copia un Lupo o il Veggente. Altrimenti resta umano.","At the end of night two, copy a wolf or the Seer. Otherwise remain human."],
   manual:["Nascondi anche l’anteprima prima di passare il telefono. Il blocco protegge dagli sguardi, senza PIN.","Hide the preview before handing over the phone. The cover protects from glances, without a PIN."],
   cancel:["Annulla modifica","Cancel edit"],why:["Mostra dettagli privati","Show private details"],select:["Seleziona","Select"],
   startOver:["Sostituire l’elenco con 12 nomi di prova?","Replace the roster with 12 sample names?"],copyOk:["Copia aggiunta all’archivio.","Copy added to archive."],
   quick:["Tutte le chiamate","All calls"],openVote:["Vai al voto","Go to voting"],done:["Fatto","Done"]
 };
 const translate=(lang,key)=>Object.hasOwn(text,key)?text[key][lang==="en"?1:0]:key;
-export {translate,text};
+
+// Goal, timing, narrator instructions and a worked example for each role.
+const handbook = {
+  villager: [
+    ["Aiuta il villaggio a eliminare tutti i Lupi. Conta come umano anche se non ha poteri.", "Help the village eliminate all wolves. Counts as human and has no special power."],
+    ["Partecipa al dibattito e alle votazioni. Di notte tiene gli occhi chiusi.", "Debate and vote during the day. Keep eyes closed at night."],
+    ["Non chiamarlo di notte. Di giorno dai spazio anche a chi ha parlato poco e chiedi su quali voti si basa un sospetto.", "Never call a Villager at night. During debate, invite quieter players to speak and ask which votes support a suspicion."],
+    ["Se Ada cambia accusa al secondo giorno, Luca può chiederle cosa le ha fatto cambiare idea. Tu non confermare nessuna ipotesi.", "If Ada changes her accusation on day two, Luca may ask why. Never confirm either suspicion."]
+  ],
+  seer: [
+    ["È un umano che cerca i Lupi. Scopre se il bersaglio è un Lupo, senza conoscere il ruolo esatto degli altri.", "A human hunting wolves. Learns whether the target is a wolf, not the exact role of other players."],
+    ["Ogni notte, prima dei Lupi, indica una persona viva. Il responso compare subito sul tuo schermo.", "Every night before the wolves, point to a living player. The private answer appears immediately."],
+    ["Rispondi con un cenno, poi fai richiudere gli occhi. Se il Veggente è eliminato, mantieni la chiamata e la pausa. Un Mitomane diventato Veggente può ancora agire.", "Nod or shake your head, then have the Seer close their eyes. Keep the call and pause after elimination. A living Mythomaniac who copied the Seer can still act."],
+    ["Su un Indemoniato il responso è no. Su un Mitomane già diventato Lupo è sì. Il Criceto dà no ma rischia di morire insieme alla vittima dei Lupi.", "A Possessed gives a no. A Mythomaniac who already became a wolf gives a yes. A hamster gives a no but may die alongside the wolves’ victim."]
+  ],
+  werewolf: [
+    ["Vince quando i Lupi vivi raggiungono o superano il numero degli umani vivi. Il Criceto superstite ha la precedenza.", "Win when living wolves equal or outnumber living humans. A surviving hamster takes precedence."],
+    ["Ogni notte i Lupi vivi si riconoscono e concordano in silenzio una sola vittima fra i vivi che non sono Lupi.", "Each night living wolves recognize one another and silently agree on one living non-wolf."],
+    ["Attendi una scelta comune. Non dire quanti Lupi hanno agito. Con la prima notte senza vittime, narra che i Lupi prendono il narratore.", "Wait for a joint choice. Never disclose the number of active wolves. With a peaceful first night, announce that the wolves take the narrator."],
+    ["Due Lupi e due umani vivi bastano per vincere, salvo un Criceto superstite. L’Indemoniato conta come umano.", "Two wolves and two humans mean a wolf win unless the hamster survives. The Possessed counts as human."]
+  ],
+  medium: [
+    ["Aiuta il villaggio interpretando l’esito dell’ultima eliminazione diurna.", "Help the village interpret the last daytime elimination."],
+    ["Dalla seconda notte, prima della Guardia. Non sceglie un bersaglio.", "From night two, before the Bodyguard. There is no target to choose."],
+    ["Mostra con un cenno se la persona eliminata al voto era un Lupo. Non dare informazioni su chi è stato sbranato. Se il Medium è fantasma, mantieni solo la pausa.", "Signal whether the player voted out was a wolf. Give no information about night victims. If the Medium is a ghost, pause without answering."],
+    ["Il villaggio elimina l’Indemoniato. Quella notte rispondi no, anche se il suo obiettivo era far vincere i Lupi.", "If the village voted out the Possessed, signal no even though they wanted the wolves to win."]
+  ],
+  possessed: [
+    ["È umano nel conteggio, ma vince con i Lupi. Non conosce la loro identità.", "Counts as human, but wins with the wolves without knowing their identities."],
+    ["Nessuna chiamata notturna. Influenza la discussione e i voti finché è vivo.", "No night call. Influence debate and voting while alive."],
+    ["Non farlo svegliare con il branco. Veggente e Medium ricevono un no. I Lupi possono sceglierlo come vittima.", "Do not wake them with the pack. Both Seer and Medium receive a no. Wolves may target them."],
+    ["Restano un Lupo, un Villico e l’Indemoniato. Il conteggio è uno contro due, quindi la partita continua.", "One wolf, one Villager and one Possessed remain. The count is one against two, so play continues."]
+  ],
+  bodyguard: [
+    ["Difende il villaggio evitando una possibile morte notturna.", "Protect the village by preventing a possible night death."],
+    ["Dalla seconda notte, prima del Veggente, indica un altro giocatore vivo. Non può proteggere se stessa.", "From night two, before the Seer, indicate another living player. Self-protection is unavailable."],
+    ["Registra la scelta senza commenti. Se coincide con la vittima dei Lupi, annuncia soltanto che nessuno è morto. Una Guardia fantasma non può salvare nessuno.", "Record the choice silently. If it matches the wolves’ target, announce only that nobody died. A ghost cannot protect anyone."],
+    ["La Guardia protegge Marta e i Lupi attaccano Marta. Marta vive. Anche un Criceto individuato dal Veggente sopravvive in questa variante.", "The Bodyguard shields Marta and the wolves choose Marta. She lives. Under this variant a spotted hamster also survives."]
+  ],
+  mason: [
+    ["Sono due umani che possono riconoscere un alleato certo all’inizio della partita.", "Two humans who can identify a trusted ally at the start of the game."],
+    ["Soltanto la prima notte. Aprono insieme gli occhi, si riconoscono e tornano a dormire.", "Only on night one. Open eyes together, identify one another and go back to sleep."],
+    ["Assegna sempre la coppia. Lascia qualche secondo perché si vedano senza indicare i loro posti. Poi non richiamarli.", "Always assign a pair. Allow a few seconds for mutual recognition without pointing to seats. Do not call them again."],
+    ["Se uno viene eliminato, l’altro continua da solo. Il fantasma non può più confermarne l’identità al tavolo.", "If one is eliminated, the other continues alone. The ghost cannot confirm the survivor’s identity."]
+  ],
+  werehamster: [
+    ["Gioca da solo. Se è vivo quando una fazione raggiunge la vittoria, vince soltanto lui. Non conta per la parità.", "Play alone. If still alive when a team would win, take the sole victory. Does not count towards parity."],
+    ["Non si sveglia di notte. È immune ai Lupi, ma può essere eliminato di giorno.", "Never wakes at night. Immune to wolves but can be voted out."],
+    ["In Nightflow, se il Veggente lo individua, muore solo insieme a una vittima effettiva dei Lupi. Non spiegare pubblicamente la causa della doppia morte.", "In Nightflow, a spotted hamster dies only alongside an actual wolf victim. Keep the cause of a double death private."],
+    ["Se i Lupi scelgono il Criceto, nessuno viene sbranato. Se scelgono un Villico non protetto e il Veggente vede il Criceto, annuncia entrambi.", "If wolves choose the hamster, nobody dies. If they choose an unprotected Villager and the Seer spots the hamster, announce both."]
+  ],
+  mythomaniac: [
+    ["Parte umano. Può cambiare potere e fazione copiando un altro ruolo.", "Starts human. May change power and team by copying another role."],
+    ["Alla fine della seconda notte, dopo i Lupi, indica un altro giocatore ancora vivo al momento della scelta.", "At the end of night two, after the wolves, point to another player alive at selection time."],
+    ["Un Lupo o il Veggente trasmettono il proprio ruolo. Negli altri casi resta umano senza poteri. Comunica l’esito in privato. Dalla notte seguente partecipa alla chiamata copiata.", "A wolf or Seer passes on their role. Otherwise the Mythomaniac remains a powerless human. Signal the result privately. From the next night, include them in the copied call."],
+    ["Se copia il Veggente, i due condividono una scelta per notte. Se l’originale viene eliminato, la copia viva può ancora indagare.", "If the Seer is copied, both share one investigation per night. If the original is eliminated, the living copy can still investigate."]
+  ]
+};
+export {translate,text,handbook};

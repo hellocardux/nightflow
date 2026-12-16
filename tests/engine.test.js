@@ -52,14 +52,17 @@ test('Lo spareggio sceglie il più vicino in senso orario',()=>{
   assert.equal(e.sortByVoteAndTie(g,m)[0].id,g.players[7].id);
 });
 test('Il voto incompleto resta aperto. I fantasmi votano e non sono bersagli',()=>{
-  const e=engine(),g=build(e,8);e.resolveNight(g);e.announceDay(g);g.players[0].status='Ghost';
+  const e=engine(),g=build(e,8);e.resolveNight(g);e.announceDay(g);Object.assign(g,e.advance(g));g.players[0].status='Ghost';
   assert.equal(e.vote1Voters(g).length,8);assert.equal(e.vote1Targets(g).length,7);
   assert.throws(()=>e.closeVote1(g));assert.equal(g.phase,'Vote1');
 });
 test('Ciclo con voto completo fino alla seconda notte',()=>{
-  const e=engine(),g=build(e,8);e.resolveNight(g);e.announceDay(g);
+  const e=engine(),g=build(e,8);e.resolveNight(g);e.announceDay(g);Object.assign(g,e.advance(g));
   g.current.vote1.votes=g.players.map(p=>({voterId:p.id,targetId:g.players[(p.seatIndex+1)%8].id}));
-  e.closeVote1(g);assert.equal(g.phase,'Execution');e.confirmExecution(g);
+  e.closeVote1(g);assert.equal(g.phase,'Defense');
+  const final=e.advance(g);
+  for(const voter of e.finalVoters(final))e.adjustFinal(final,0,1);
+  Object.assign(g,e.advance(final));assert.equal(g.phase,'Execution');e.confirmExecution(g);
   assert.equal(g.phase,'Night');assert.equal(g.counters.nightNumber,2);
 });
 test('Il modello standard avvisa prima di avviare un mazzo senza Lupi',()=>{

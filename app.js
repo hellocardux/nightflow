@@ -50,6 +50,32 @@ function header(){
   return `<header><div class="brand"><img src="./icons/icon.svg" alt="">Nightflow</div>
     <nav>${game||preview?tool("hide","lock"):tool("archive")}${tool("guide")}${game?tool("menu"):tool("settings")}</nav></header>`;
 }
+function visibilityControls(cfg){
+  const enabled=cfg.protectedModeEnabled;
+  return `<div class="visibility">
+    <label class="switchLine"><span>${t("autoHide")}</span>
+      <input type="checkbox" role="switch" aria-label="${t("autoHide")}" data-key="protectedModeEnabled" ${enabled?"checked":""}>
+    </label>
+    <small data-hint>${t(enabled?"autoOn":"autoOff")}</small>
+    <div data-delay ${enabled?"":"hidden"}>${field("idle", select("lockTimeoutSec",[30,60,300].map(n=>opt(n,n+" s",cfg.lockTimeoutSec))))}</div>
+  </div>`;
+}
+function guide(){
+  const mode=game?.settings.votingMode||prefs.votingMode;
+  const lang=prefs.lang==="en"?1:0;
+  const parts=["objective","timing","moderatorGuide","example"];
+  const cards=E.roles.map(id=>`<details class="codex">
+    <summary>${glyph(id)}<span>${t(id)}<small>${E.ROLE_DEFS[id].min}+ · ${t("players")}</small></span></summary>
+    <dl>${parts.map((key,i)=>`<dt>${t(key)}</dt><dd>${I.handbook[id][i][lang]}</dd>`).join("")}</dl>
+  </details>`).join("");
+  return `<details class="codex ghostRules" ${game && ["Day","Discussion","Vote1","Defense","Runoff"].includes(game.phase)?"open":""}>
+    <summary>${glyph("ghost")}<span>${t("ghostTitle")}</span></summary>
+    <p>${t("ghostRules")}</p><p><strong>${t(mode)}</strong> · ${t(mode+"Help")}</p>
+    ${mode==="two"?`<p>${t("twoExample")}</p>`:""}</details>
+    <details class="codex"><summary>${icon("guide")}${t("dayGuide")}</summary>
+    <p>${t("ruleFlow")}</p><p>${t("ruleWin")}</p><p>${t("manual")}</p></details>
+    ${eyebrow(t("roleGuide"))}<div class="book">${cards}</div>`;
+}
 function setup(){
   return `<section class="hero"><div>${eyebrow(t("intro"))}<h1>${t("hero")}</h1></div></section>
   <div class="setup">
@@ -61,7 +87,9 @@ function setup(){
     </section>
     <div class="stack options">
       <details class="panel" id="options"><summary>${icon("settings")}${t("options")}</summary><div class="fields">
-      ${field("automatic",select("lockTimeoutSec",[0,30,60,300].map(n=>opt(n,n?n+" s":t("off"),prefs.protectedModeEnabled?prefs.lockTimeoutSec:0))))}
+      ${visibilityControls(prefs)}
+      ${field("votingMode",select("votingMode",["two","single"].map(mode=>opt(mode,t(mode),prefs.votingMode))))}
+      <small id="voteHint">${t(prefs.votingMode+"Help")}</small>
       ${field("time",`<input type="number" min="30" max="3600" value="${prefs.discussionTimerSec}" data-key="discussionTimerSec">`)}
       <label class="check"><input type="checkbox" data-key="firstNightModeratorKilledEnabled" ${prefs.firstNightModeratorKilledEnabled?"checked":""}><span>${t("first")}<small>${t("firstHint")}</small></span></label>
       </div></details>
@@ -130,6 +158,7 @@ function day(){
   const dead=game.players.filter(p=>p.status==="Dead");
   return `<h1>${t("Day")} ${game.counters.dayNumber}</h1>
     ${script(t("wake")+" "+(dead.length?t("lost")+" "+dead.map(p=>esc(p.name)).join(", ")+".":t("nobody")))}
+    <aside class="reminder">${glyph("ghost")}<div><b>${t("ghostTitle")}</b><p>${t("ghostRead")}</p></div></aside>
     ${dead.length?benOptions(dead,game.ben||""):""}
     ${primary("advance",t("discuss"))}${btn("details",icon("lock")+t("why"),"link")}`;
 }
@@ -140,23 +169,52 @@ function timer(){
 }
 function voting(){
   const votes=ballot(),p=currentVoter(),last=votes.at(-1),rank=E.rank(game);
-  const tie=rank.length>1 && rank[0].count===rank[1].count;
-  const title=eyebrow(t("Day")+" "+game.counters.dayNumber+"　 / 　"+votes.length+" "+t("of")+" "+ordered().length+" "+t("votes"));
-  if(!p) return `${title}<h1>${t("result")}</h1><div>${rank.map(r=>line(label(player(r.id)),`<b>${r.count}</b>`)).join("")}</div>
-    ${tie?notice(t("tie")+" · "+label(player(game.benvenutoPlayerId))):""}
-    ${btn("all",t("all"),"quiet")}${btn("finish",t("eliminate")+" · "+label(player(rank[0].id)),"danger wide")}`;
+  const two=game.settings.votingMode==="two";
+  const title=eyebrow(t(two?"nominations":"single")+"　/　"+votes.length+" "+t("of")+" "+ordered().length+" "+t("votes"));
+  if(!p){
+    const tie=two ? rank[1].count===rank[2]?.count : rank[0].count===rank[1]?.count;
+    const rows=rank.filter((r,i)=>r.count || (two && i<2)).map((r,i)=>
+      line(`<span class="${two && i<2?"nominee":""}">${label(player(r.id))}</span>`,`<b>${r.count}</b>`)).join("");
+    return `${title}<h1>${t(two?"suspects":"result")}</h1><div>${rows}</div>
+      ${tie?notice(t("tie")+" · "+label(player(game.benvenutoPlayerId))):""}
+      ${btn("all",t("all"),"quiet")}${two?primary("advance",t("Defense")):btn("finish",t("eliminate")+" · "+label(player(rank[0].id)),"danger wide")}`;
+  }
   return `<div>${title}<h1>${t("turn")} ${esc(p.name)}</h1></div>
     <progress max="${ordered().length}" value="${votes.length}" aria-label="${t("votes")}"></progress>
-    ${timer()}<div><p>${t("who")} <b>${label(p)}</b>?</p>${picker(E.vote1Targets(game),selected,"choose")}</div>
+    ${p.status==="Ghost"?`<div class="reminder">${glyph("ghost")}${t("ghostTurn")}</div>`:""}
+    <div><p>${t("who")} <b>${label(p)}</b>?</p>${picker(E.vote1Targets(game),selected,"choose")}</div>
     ${editing?btn("cancel",t("cancel"),"link"):last?line(t("last")+" · "+label(player(last.voterId))+" → "+label(player(last.targetId)),btn("edit",t("edit"),"link",last.voterId)):""}
     <div class="dock">${primary("cast",t("vote")+(selected?" "+t("for")+" "+esc(player(selected).name):""),!selected)}</div>
     ${btn("all",t("all"),"link")}`;
+}
+function finalBallot(){
+  const {ids,counts}=game.current.vote1.final;
+  const voters=E.finalVoters(game);
+  const suspect=(id,i)=>`<small>${t(i?"tuft":"paw")}</small>${label(player(id))}`;
+  const allowed=`<details class="codex"><summary>${t("eligible")} · ${voters.length}</summary>
+    <p>${voters.map(label).join("　/　")}</p></details>`;
+  if(game.phase==="Defense")return `${eyebrow(t("Defense"))}
+    <h1>${ids.map(suspect).join("<br>")}</h1>
+    ${script(t("defend"))}${allowed}${primary("advance",t("beginFinal"))}`;
+  const out=E.finalResult(game), total=counts[0]+counts[1];
+  const counter=(i,delta)=>btn("tally",delta>0?"+":"−","quiet",i+","+delta,
+    `aria-label="${t(delta>0?"plus":"minus")} · ${label(player(ids[i]))}" ${(delta>0?total>=voters.length:!counts[i])?"disabled":""}`);
+  return `${eyebrow(t("Runoff")+"　/　"+total+" "+t("of")+" "+voters.length+" "+t("votes"))}
+    <h1>${t("finalTitle")}</h1>${script(t("finalRead"))}${allowed}<p class="hint">${t("finalHint")}</p>
+    <div>${ids.map((id,i)=>line(suspect(id,i),`<div class="stepper">${counter(i,-1)}<output>${counts[i]}</output>${counter(i,1)}</div>`)).join("")}</div>
+    ${out && counts[0]===counts[1]?notice(t("tie")+" · "+label(player(game.benvenutoPlayerId))):""}
+    ${out?btn("finish",t("eliminate")+" · "+label(player(out)),"danger wide"):btn("finish",t("missing"),"quiet wide","","disabled")}`;
 }
 function narrative(){
   switch(game.phase){
     case "Night":return night();
     case "Day":return day();
+    case "Discussion":return `${eyebrow(t("Day")+" "+game.counters.dayNumber)}
+      <h1>${t("Discussion")}</h1>${script(t("debateRead"))}${timer()}
+      <aside class="reminder">${glyph("ghost")}<div><b>${t("ghostTitle")}</b><p>${t(game.settings.votingMode+"Help")}</p></div></aside>
+      ${primary("advance",t(game.settings.votingMode==="two"?"beginNomination":"beginSingle"))}`;
     case "Vote1":return voting();
+    case "Defense":case "Runoff":return finalBallot();
     case "Execution":return `${eyebrow(t("out"))}<h1>${label(player(game.current.vote1.lynchedId))}</h1>${script(t("silent"))}${benOptions(game.players,game.ben??game.current.vote1.lynchedId)}${primary("advance",t("confirm"))}`;
     case "Ended":return `${eyebrow(t("Ended"))}<h1>${t(game.outcome.winner==="werehamster"?"hamsterWins":game.outcome.winner)}</h1>${primary("again",t("again"))}${btn("home",t("leave"),"quiet")}`;
   }
@@ -168,15 +226,14 @@ function consoleView(){
 
 function contents(key){
   switch(key){
-    case "settings": return field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
+    case "settings": return visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
       field("theme",select("themeId",[opt("moon-ops",t("moon"),prefs.themeId),opt("blood-fog",t("blood"),prefs.themeId)]));
-    case "guide":return `<p>${t("ruleFlow")}</p><p>${t("ruleWin")}</p>
-      ${E.roles.map(id=>`<div class="guideItem">${glyph(id)}<div><b>${t(id)} · ${E.ROLE_DEFS[id].min}+</b><p>${t("info_"+id)}</p></div></div>`).join("")}<small>${t("manual")}</small>`;
+    case "guide":return guide();
     case "archive":return btn("import",t("import"),"quiet")+(archive.length?archive.map((g,i)=>`<article>
       <b>${esc(g.title || stamp(g.createdAt))}</b><p>${esc(t(g.phase))} · ${g.players?.length||0} ${t("players").toLowerCase()}</p>
       <div class="actions">${btn("resume",t("resume"),"primary",i)}${btn("export",t("export"),"quiet",i)}${btn("delete",t("remove"),"link red",i)}</div></article>`).join(""):t("empty"));
     case "import":return `<input type="file" id="file" accept=".json,application/json" aria-label="JSON">${field("paste",'<textarea id="json" rows="5"></textarea>')}${primary("copy",t("copy"))}`;
-    case "menu":return ["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
+    case "menu":return visibilityControls(game.settings)+["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
     case "notes":return `<textarea aria-label="${t("notes")}" id="notes" rows="5">${esc(game.current.night.notes)}</textarea>`;
     case "details":return secret((game.current.night.details||[]).map(k=>esc(t(k))).join(" ")||esc(game.current.night.outcomeText)||"—");
     case "log":return [...game.eventLog].reverse().map(e=>line(esc(t(e.type)),`<small>${esc(stamp(e.timestamp))}</small>`)).join("");
@@ -209,10 +266,10 @@ function render(reset=false){
   }
   root.innerHTML=`<div class="shell ${screen()==="home"?"landing":"playing"}">${header()}
     <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():setup()}</main>
-    <footer><span>${DB.preview?"Preview · ":""}v0.2.1　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
+    <footer><span>${DB.preview?"Preview · ":""}v0.3.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
   syncNames();
   if(innerWidth>=760 && document.querySelector("#options"))document.querySelector("#options").open=true;
-  if(game?.phase==="Vote1" && game.timer?.end && document.querySelector("#time")){
+  if(game?.phase==="Discussion" && game.timer?.end && document.querySelector("#time")){
     clockJob=setInterval(()=>{
       const left=E.remaining(game);
       document.querySelector("#time").textContent=E.formatTime(left);
@@ -229,9 +286,10 @@ function render(reset=false){
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
   }
 }
-function lock(){
+function lock(manual=false){
   if(!(game||preview)||covered)return;
   clearTimeout(lockJob);clearTimeout(holdJob);
+  if(manual && game){game.manualCover=true;saveGame()}
   flush();covered=true;remainingLock=0;revealed=false;render();
 }
 function arm(){
@@ -245,6 +303,7 @@ function arm(){
 }
 function unlock(){
   if(!covered || document.hidden)return;
+  if(game?.manualCover){delete game.manualCover;saveGame()}
   covered=false;arm();render(true);
 }
 function expired(){
@@ -265,7 +324,7 @@ function flush(){if(notesJob && game)saveGame()}
 function resetSelection(){editing="";selected="";choosing=false}
 async function setGame(g){
   closeModal();clearTimeout(lockJob);clearTimeout(holdJob);clearTimeout(notesJob);
-  game=g;preview=null;revealed=false;covered=!!game?.settings.protectedModeEnabled;
+  game=g;preview=null;revealed=false;covered=!!game?.manualCover;
   resetSelection();arm();render(true);
   if(g)await saveGame();
   await DB.setSetting("currentGameId",game?.id||null).catch(failed);
@@ -284,7 +343,7 @@ async function action(a,id,el){
   if(["guide","settings","menu","table","details","notes","quick","all","log","import"].includes(a))return show(a);
   switch(a){
     case "close":return closeModal();
-    case "hide":return lock();
+    case "hide":return lock(true);
     case "archive":archive=await DB.list();return show("archive");
     case "delete":
       if(confirm(t("sure"))){await DB.remove(archive[+id].id);archive=await DB.list();show("archive")}
@@ -343,9 +402,19 @@ async function action(a,id,el){
     }
     case "jump":choosing=false;closeModal();game.step=+id;saveGame();break;
     case "prev":choosing=false;game.step--;saveGame();break;
-    case "finish":
-      if(!confirm(t("eliminate")+" · "+player(E.rank(game)[0].id).name+"?"))return;
+    case "tally":{
+      const [index,delta]=id.split(",").map(Number);
+      E.adjustFinal(game,index,delta);
+      saveGame();render();
+      const last=root.querySelector('[data-a="tally"][data-id="'+id+'"]');
+      (last.disabled?root.querySelector('[data-a="tally"]:not(:disabled)'):last)?.focus({preventScroll:true});
+      return;
+    }
+    case "finish":{
+      const out=game.phase==="Runoff"?E.finalResult(game):E.rank(game)[0]?.id;
+      if(!out || !confirm(t("eliminate")+" · "+player(out).name+"?"))return;
       return advance();
+    }
     case "advance":return advance();
     case "play":case "reset":{
       const left=E.remaining(game);
@@ -365,9 +434,13 @@ async function action(a,id,el){
     case "cast":E.cast(game,currentVoter().id,selected);resetSelection();saveGame();break;
     case "cancel":resetSelection();break;
     case "edit":closeModal();editing=id;selected=ballot().find(v=>v.voterId===id)?.targetId||"";break;
-    case "undo":
+    case "undo":{
       if(!game.undo || !confirm(t("undo")+" · "+t(game.undo.label)+"?"))return;
-      game=game.undo.snapshot;resetSelection();saveGame();break;
+      const settings=game.settings;
+      game=game.undo.snapshot;
+      game.settings=settings;
+      resetSelection();arm();saveGame();break;
+    }
     case "home":case "again":
       await saveGame();
       names=game.players.map(p=>p.name).join("\n");
@@ -409,9 +482,23 @@ document.addEventListener("change",async ev=>{
   if(k==="ben"){game.ben=el.value;saveGame();return}
   if(k==="preset"){preview=E.createPreview(roster(),el.value);revealed=false;render();return}
   if(!k || !Object.hasOwn(prefs,k))return;
-  if(k==="lockTimeoutSec"){
-    prefs.protectedModeEnabled=!!Number(el.value);
-    prefs.lockTimeoutSec=+el.value||60;
+  if(k==="lockTimeoutSec" || k==="protectedModeEnabled"){
+    const cfg=game?.settings||prefs;
+    if(k==="protectedModeEnabled")cfg.protectedModeEnabled=el.checked;
+    else cfg.lockTimeoutSec=Number(el.value);
+    for(const group of document.querySelectorAll(".visibility")){
+      group.querySelector("[role=switch]").checked=cfg.protectedModeEnabled;
+      group.querySelector("select").value=String(cfg.lockTimeoutSec);
+      group.querySelector("[data-delay]").hidden=!cfg.protectedModeEnabled;
+      group.querySelector("[data-hint]").textContent=t(cfg.protectedModeEnabled?"autoOn":"autoOff");
+    }
+    arm();
+    if(game)saveGame();
+    else DB.setSetting("settings",prefs).catch(failed);
+    return;
+  }else if(k==="votingMode"){
+    prefs.votingMode=el.value;
+    document.querySelector("#voteHint").textContent=t(el.value+"Help");
   }else if(k==="discussionTimerSec"){
     prefs[k]=Math.max(30,Math.min(3600,Math.round(Number(el.value)||300)));el.value=prefs[k];
   }else prefs[k]=el.type==="checkbox"?el.checked:el.value;
@@ -427,7 +514,7 @@ for(const event of ["pointerup","pointercancel","pointermove"])document.addEvent
   if(event!=="pointermove"||!ev.target.closest('[data-a="hold"]'))clearTimeout(holdJob);
 });
 document.addEventListener("keydown",ev=>{
-  if(ev.key==="Escape" && !dialog.open)lock();
+  if(ev.key==="Escape" && !dialog.open)lock(true);
   if(["Enter"," "].includes(ev.key) && ev.target.closest('[data-a="hold"]') && !ev.repeat){
     ev.preventDefault();holdJob=setTimeout(unlock,900);
   }
@@ -435,19 +522,33 @@ document.addEventListener("keydown",ev=>{
 document.addEventListener("keyup",()=>clearTimeout(holdJob));
 dialog.addEventListener("cancel",ev=>{ev.preventDefault();closeModal()});
 dialog.addEventListener("close",()=>{if(!dialog.open){menu="";flush()}});
+function background(){
+  clearTimeout(holdJob);
+  flush();
+  if((game?.settings||prefs).protectedModeEnabled)lock();
+}
+// Only inactivity counts. A timer repaint must not reset the deadline.
+function activity(){
+  if(!document.hidden && !expired() && (game || preview))arm();
+}
+for(const type of ["pointerdown","keydown","input","scroll"])
+  document.addEventListener(type,activity,{capture:true,passive:true});
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){flush();lock()}else expired();
+  if(document.hidden)background();else expired();
 });
-window.addEventListener("pagehide",()=>{flush();lock()});
+window.addEventListener("pagehide",background);
 window.addEventListener("pageshow",expired);
 async function init(){
   await DB.open();
   try{
     const saved=await DB.getSetting("settings");
     if(saved) for(const key of Object.keys(prefs))if(typeof saved[key]===typeof prefs[key])prefs[key]=saved[key];
+    if(!["two","single"].includes(prefs.votingMode))prefs.votingMode="two";
+    // Old defaults used a forced 60 s cover. New games start in manual mode.
+    if(!saved?.votingMode)prefs.protectedModeEnabled=false;
     const current=await DB.getSetting("currentGameId");
     if(current)game=await DB.read(current);
-    if(game){names=game.players.map(p=>p.name).join("\n");covered=game.settings.protectedModeEnabled}
+    if(game){names=game.players.map(p=>p.name).join("\n");covered=!!game.manualCover || game.settings.protectedModeEnabled}
   }catch{error="invalid"}
   arm();render();
   if(!DB.preview && "serviceWorker" in navigator && location.protocol!=="file:"){

@@ -1,10 +1,10 @@
 const prefix="nightflow:"+self.registration.scope+":";
-const version=prefix+"0.2.1";
+const version=prefix+"0.3.0";
 const assets=[
   "./","./index.html","./styles.css","./app.js","./engine.js","./storage.js","./i18n.js","./manifest.webmanifest",
   "./icons/icon.svg","./icons/nightflow-192.png","./icons/nightflow-512.png","./assets/cover/village.webp",
   ...["Inter_400Regular","Inter_700Bold","Lora_700Bold"].map(k=>"./assets/fonts/"+k+".ttf"),
-  ...["villager","werewolf","bodyguard","seer","medium","possessed","mason","werehamster","mythomaniac","hidden"].map(k=>"./assets/roles/"+k+".svg")
+  ...["villager","werewolf","bodyguard","seer","medium","possessed","mason","werehamster","mythomaniac","ghost","hidden"].map(k=>"./assets/roles/"+k+".svg")
 ];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(assets.map(path=>new Request(path,{cache:"reload"})))));

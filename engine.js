@@ -1,7 +1,7 @@
 const RULESET_VERSION = "it-rules-v1";
 const MIN_PLAYERS = 8;
 const MAX_PLAYERS = 24;
-const DEFAULT_TIMER_SECONDS = 300;
+const DEFAULT_TIMER_SECONDS = 180;
 const ROLE_DEFS = {
   villager: { id: "villager", name: "Villico", faction: "humans", min: 8, special: false, max: 24 },
   seer: { id: "seer", name: "Veggente", faction: "humans", min: 8, special: false, max: 1 },
@@ -218,10 +218,11 @@ function announceDay(game, benvenutoId) {
   });
   if (benvenutoId && getPlayer(game, benvenutoId)) game.benvenutoPlayerId = benvenutoId;
   else if (deadNow[0]) game.benvenutoPlayerId = deadNow[0].id;
-  game.phase = "Vote1";
+  game.phase = "Discussion";
 }
 
 function closeVote1(game) {
+  if(game.phase!=="Vote1") throw Error("invalid");
   const voters = vote1Voters(game);
   const votesByVoter = new Map(game.current.vote1.votes.map((v) => [v.voterId, v.targetId]));
   const missingVoters = voters.filter((v) => !votesByVoter.get(v.id));
@@ -231,21 +232,54 @@ function closeVote1(game) {
 
   const normalizedVotes = voters.map((v) => ({ voterId: v.id, targetId: votesByVoter.get(v.id) }));
   if (normalizedVotes.some(v=>getPlayer(game,v.targetId)?.status!=="Alive")) throw Error("invalid");
-  const ranked = sortByVoteAndTie(game, tally(normalizedVotes));
-  const lynchedId = ranked[0]?.id || "";
-  if (!lynchedId) throw new Error("missing");
-
   game.current.vote1.votes = normalizedVotes;
-  game.current.vote1.lynchedId = lynchedId;
-  const victim = getPlayer(game, lynchedId);
-  if (victim && victim.status === "Alive") victim.status = "Dead";
+  const ranked = rank(game);
+  if (game.settings.votingMode === "two") {
+    if (ranked.length < 2) throw Error("missing");
+    game.current.vote1.final = { ids: ranked.slice(0, 2).map(p=>p.id), counts: [0, 0] };
+    game.phase = "Defense";
+    return;
+  }
+  eliminate(game, ranked[0]?.id);
+}
+
+function eliminate(game, id) {
+  const victim = getPlayer(game, id);
+  if (victim?.status !== "Alive") throw Error("invalid");
+  game.current.vote1.lynchedId = id;
+  victim.status = "Dead";
   game.phase = "Execution";
 }
 
+function finalVoters(game) {
+  const excluded = game.current.vote1.final.ids;
+  return alivePlayers(game).filter(p => !excluded.includes(p.id));
+}
+
+// Record anonymous totals after the simultaneous reveal. Never associate a
+// final vote with an individual seat or store one in the event log.
+function adjustFinal(game, index, delta) {
+  if (game.phase !== "Runoff" || ![0,1].includes(index) || ![-1,1].includes(delta)) throw Error("invalid");
+  const counts = game.current.vote1.final.counts;
+  if (counts[index] + delta < 0 || counts[0] + counts[1] + delta > finalVoters(game).length) throw Error("invalid");
+  counts[index] += delta;
+}
+
+function finalResult(game) {
+  const {ids,counts} = game.current.vote1.final;
+  if (counts[0]+counts[1] !== finalVoters(game).length) return null;
+  return sortByVoteAndTie(game, new Map(ids.map((id,i)=>[id,counts[i]])))[0].id;
+}
+
+function closeFinal(game) {
+  const id = finalResult(game);
+  if (!id) throw Error("missing");
+  eliminate(game, id);
+}
 
 const roles = Object.keys(ROLE_DEFS);
 const presets = { recommended: recommendedComposition, classic: classicComposition, smooth: smoothComposition };
-const defaults = { protectedModeEnabled: true, lockTimeoutSec: 60, discussionTimerSec: 300, firstNightModeratorKilledEnabled: false };
+const defaults = { protectedModeEnabled: false, votingMode: "two", lockTimeoutSec: 60, discussionTimerSec: DEFAULT_TIMER_SECONDS, firstNightModeratorKilledEnabled: false };
 function setupOptions(count) {
   return Object.entries(presets).map(([id, fn]) => ({id, composition: fn(count)}));
 }
@@ -355,7 +389,12 @@ function cast(g,voterId,targetId) {
   g.current.vote1.votes.push({voterId,targetId});
 }
 function rank(g) {
-  return sortByVoteAndTie(g,tally(g.current.vote1.votes.filter(v=>v.targetId)));
+  const totals=tally(g.current.vote1.votes.filter(v=>v.targetId));
+  // Even a unanimous accusation must produce a second suspect.
+  if (g.settings.votingMode==="two") {
+    for(const p of alivePlayers(g)) if(!totals.has(p.id)) totals.set(p.id,0);
+  }
+  return sortByVoteAndTie(g,totals);
 }
 function remaining(g,now=Date.now()) {
   return g.timer?.end ? Math.max(0,Math.ceil((g.timer.end-now)/1000)) : g.timer?.left ?? g.settings.discussionTimerSec;
@@ -363,7 +402,10 @@ function remaining(g,now=Date.now()) {
 const transitions={
   Night:["NightResolved",g=>{resolveNight(g);checkWin(g)}],
   Day:["DayAnnounced",announceDay],
+  Discussion:["DiscussionClosed",g=>{g.phase="Vote1"}],
   Vote1:["Vote1Closed",closeVote1],
+  Defense:["DefenseClosed",g=>{g.phase="Runoff"}],
+  Runoff:["RunoffClosed",closeFinal],
   Execution:["ExecutionConfirmed",confirmExecution]
 };
 function advance(game,ben) {
@@ -380,5 +422,5 @@ function advance(game,ben) {
 export {roles,defaults,ROLE_DEFS,uid,isoNow,clone,parseNames,setupOptions,compositionToDeck,createPreview,
   matchesRoster,assignmentWarnings,createGameFromPreview,getPlayer,alivePlayers,effectiveRoleId,isWolf,active,
   fields,calls,targets,target,moderatorVictim,resolveNight,announceDay,checkWin,confirmExecution,cast,rank,
-  vote1Voters,vote1Targets,sortByVoteAndTie,closeVote1,formatTime,remaining,advance,freshNight,freshVote1};
+  finalVoters,adjustFinal,finalResult,vote1Voters,vote1Targets,sortByVoteAndTie,closeVote1,formatTime,remaining,advance,freshNight,freshVote1};
 

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><title>Criceto mannaro</title><g stroke="#EABE74" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14C0 7 9 2 12 9Q16 8 20 9C23 2 32 7 26 14Q32 26 16 27Q0 26 6 14Z M11 16V17 M21 16V17 M14 20H18L16 22Z M3 21H8 M24 21H29"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
+<title>Criceto mannaro</title>
+<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
+<style>.cut{fill:#101422}.gem{fill:#edc779}</style>
+<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
+<path fill="none" stroke="#edc779" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
+<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
+<g fill="url(#iv)">
+<path d="M21 49C6 34 26 22 32 37Q40 34 48 37C54 22 74 34 59 49Q73 70 48 72L40 77 32 72Q7 70 21 49"/>
+<path d="M21 43Q14 32 27 36zM59 43Q66 32 53 36zM23 47l10 4 1 7-7-2zM57 47l-10 4-1 7 7-2zM34 59h12l-6 7zM27 62q13 9 26 0l-7 9H34z" class="cut"/>
+<path d="M36 67h3v6h-3zM41 67h3v6h-3z"/>
+<path class="gem" d="M49 28A10 10 0 0 1 33 17A10 10 0 1 0 49 28M40 39l4 7-4 8-4-8z"/></g>
+</svg>

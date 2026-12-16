@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><title>Medium</title><g stroke="#AACCE9" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V15A10 10 0 0 1 26 15V27L21 23 16 27 11 23 6 27Z M13 14V17 M19 14V17"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
+<title>Medium</title>
+<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
+<style>.cut{fill:#101422}.gem{fill:#ccaff8}</style>
+<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
+<path fill="none" stroke="#ccaff8" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
+<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
+<g fill="url(#iv)">
+<path d="M39 21Q59 35 58 51L65 72l-13-7-4 11-8-9-8 9-5-11-12 7 6-22Q21 34 39 21Z"/>
+<path class="cut" d="M40 29Q22 45 29 60l3-7 8 11 8-11 3 7Q58 45 40 29Z"/>
+<path class="gem" d="M29 43l9 4-1 5-5-2zM51 43l-9 4 1 5 5-2zM40 52l2 5-2 3-2-3zM13 46l2-7 2 7-2 7zM63 46l2-7 2 7-2 7z"/>
+<path class="cut" d="M26 57l-4 9 5-4zM54 57l4 9-5-4z"/></g>
+</svg>

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><title>Ruolo coperto</title><g stroke="#B6C4D6" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14V10A8 8 0 0 1 24 10V14 M6 14H26V28H6Z M16 19V23"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
+<title>Ruolo coperto</title>
+<defs><linearGradient id="iv" x2="0" y2="1"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#c5ab7b"/></linearGradient></defs>
+<style>.cut{fill:#101422}.gem{fill:#c3c6d6}</style>
+<path fill="#101422" stroke="#b09669" stroke-width="2.2" d="M40 3Q4 19 4 42v29Q21 87 40 93Q59 87 76 71V42Q76 19 40 3Z"/>
+<path fill="none" stroke="#c3c6d6" opacity=".72" stroke-width="1.6" d="M28 15Q9 30 9 43v25l20 15M52 15Q71 30 71 43v25L51 83"/>
+<path class="gem" d="M40 5l3 6 7 2-7 2-3 6-3-6-7-2 7-2zM40 81l5 4-5 4-5-4zM5 64l4-7 4 7-4 6zM75 64l-4-7-4 7 4 6z"/>
+<g fill="url(#iv)">
+<path d="M25 42V34a15 15 0 1 1 30 0v8h-6v-8a9 9 0 1 0-18 0v8z"/>
+<path d="M17 41h46l-4 24-19 12-19-12z"/>
+<path class="cut" d="M23 46h34l-3 16-14 9-14-9z"/>
+<circle class="gem" cx="40" cy="54" r="5"/><path class="gem" d="M39 54l-3 11h8l-3-11Z"/></g>
+</svg>

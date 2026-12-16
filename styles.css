@@ -181,3 +181,43 @@ dialog .stack{gap:14px}
   #names{height:184px}
   .hero{background-position:63% top}
 }
+
+/* Visibility, field guide and secret runoff */
+.visibility{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.switchLine{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;font-weight:700;gap:12px;min-height:44px;cursor:pointer}
+.switchLine input[role=switch]{appearance:none;position:relative;cursor:pointer;width:50px;height:29px;min-height:29px;flex:none;border-radius:20px;padding:0;background:var(--line)}
+.switchLine input::after{content:"";position:absolute;inset:3px auto auto 3px;width:21px;height:21px;border-radius:50%;background:var(--ink)}
+.switchLine input:checked{background:var(--gold);border-color:var(--gold)}
+.switchLine input:checked::after{left:24px;background:var(--bg)}
+.visibility [data-delay]{margin-top:10px}
+.visibility [data-delay][hidden]{display:none}
+#voteHint{margin-top:-11px}
+.reminder{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:11px;padding:14px;font-size:.9rem}
+.reminder .glyph{width:42px;height:42px}
+.reminder p,.reminder small{margin-top:5px}
+.nominee{color:var(--gold);font-weight:700}
+.stepper{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.stepper button{font-size:1.2rem;padding:8px}
+.stepper output{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.codex{border-radius:12px;border:1px solid var(--line);background:var(--field);padding:10px 14px}
+.codex[open]{border-color:var(--gold)}
+.codex p,.codex dd{font-size:.94rem;line-height:1.6;margin:6px 0 12px;color:var(--ink)}
+.codex dt{font-size:.79rem;letter-spacing:.065em;text-transform:uppercase;font-weight:700;color:var(--gold);margin-top:14px}
+.codex dl{margin:0}
+.codex summary{font-family:var(--serif);font-size:1.1rem;gap:14px}
+.codex summary small{font-family:Inter,system-ui,sans-serif;font-size:.77rem;font-weight:400;margin-top:3px}
+.codex .glyph{width:55px;height:55px}
+.codex[open] .glyph{width:70px;height:70px}
+.codex[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.book{display:grid;gap:9px}
+.rolePick .glyph{width:35px;height:35px}
+.chips img{width:29px;height:29px}
+.console>.between .glyph{width:68px;height:68px}
+@media(max-width:390px){
+  .codex{padding:9px 10px}
+  .codex summary{gap:9px;font-size:1rem}
+  .codex[open] .glyph{width:57px;height:57px}
+  .rolePick .glyph{width:30px;height:30px}
+  .console>.between .glyph{width:53px;height:53px}
+  .reminder{align-items:flex-start}
+}
