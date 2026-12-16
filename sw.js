@@ -1,7 +1,7 @@
 const prefix="nightflow:"+self.registration.scope+":";
-const version=prefix+"0.4.1";
+const version=prefix+"0.5.0";
 const assets=[
-  "./","./index.html","./styles.css","./app.js","./engine.js","./storage.js","./i18n.js","./manifest.webmanifest",
+  "./","./index.html","./styles.css","./app.js","./qr.js","./live.js","./play.html","./play.js","./engine.js","./storage.js","./i18n.js","./manifest.webmanifest",
   "./icons/icon.svg","./icons/nightflow-192.png","./icons/nightflow-512.png","./assets/cover/village.webp",
   ...["Inter_400Regular","Inter_700Bold","Lora_700Bold"].map(k=>"./assets/fonts/"+k+".ttf"),
   ...["villager","werewolf","bodyguard","seer","medium","possessed","mason","werehamster","mythomaniac","ghost","hidden"].map(k=>"./assets/roles/"+k+".svg")
@@ -24,7 +24,7 @@ self.addEventListener("fetch",event=>{
     if(cached)return cached;
     try{return await fetch(request)}
     catch(err){
-      if(request.mode==="navigate")return await cache.match("./index.html");
+      if(request.mode==="navigate")return await cache.match(request.url.split("?")[0].endsWith("/play.html")?"./play.html":"./index.html");
       throw err;
     }
   })());

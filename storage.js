@@ -2,7 +2,7 @@ import * as E from "./engine.js";
 
 // Keep the 0.1.1 stores. The downloadable preview uses its own namespace.
 const preview = typeof document !== "undefined" && document.documentElement.hasAttribute("data-preview");
-const prefix=preview?"nightflow-preview":"cardux";
+const prefix=preview?"nightflow-preview":typeof location!=="undefined" && location.pathname.includes("nightflow-preview/")?"nightflow-stage":"cardux";
 const memory={games:new Map(),kv:new Map()};
 let db,mode="memory";
 function storageMode(){return mode}

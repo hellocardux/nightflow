@@ -1,10 +1,51 @@
+import * as Live from "./live.js";
 import * as E from "./engine.js";
 import * as DB from "./storage.js";
 import * as I from "./i18n.js";
 
 const root=document.querySelector("#app"), dialog=document.querySelector("dialog");
 const prefs={lang:"it",themeId:"moon-ops",masterIconSize:"normal",...E.defaults};
-let choosing=false;
+let choosing=false,room=null;
+async function connectLive(g){
+  room?.stop();
+  room=null;
+  if(!g||DB.preview||typeof Live==="undefined")return;
+  room=await Live.attach(g,updateRoom);
+  if(room){
+    room.refresh();
+    if(!room.lobby)room.send(g);
+  }
+}
+function roomRows(){
+  const joined=room.roster.filter(p=>p.claimed).length;
+  return `<div class="between"><b>${joined} / ${game.players.length} ${t("joined")}</b>
+    <small data-sync>${t(room.status)}</small></div>
+    <progress max="${game.players.length}" value="${joined}"></progress>`+
+    room.roster.map(p=>line(pad(p.seat)+" · "+esc(p.name),
+    `<small>${t(p.revealed?"seen":p.claimed?"joinedOne":"waiting")}</small>`+
+    (p.claimed&&game.phase!=="Ended"?btn("release",t("freeSeat"),"link",p.seat):""))).join("");
+}
+function updateRoom(r){
+  if(room!==r||covered)return;
+  for(const node of document.querySelectorAll("[data-sync]"))node.textContent=t(room.status);
+  const list=document.querySelector("#liveList");
+  if(list){
+    const html=roomRows();
+    if(list.innerHTML!==html)list.innerHTML=html;
+  }
+}
+function lobby(){
+  const url=Live.joinLink(room.invite,prefs.lang);
+  return `<section class="panel stack lobby"><div class="center stack">
+    ${eyebrow("Nightflow　/　Live")}<h1>${t("lobbyTitle")}</h1>
+    <div class="invite">${Live.qrImage(url)}</div>
+    <p>${t("joinHint")}</p><small>${t("safety")}</small>
+    ${btn("invite",t("copyInvite"),"quiet")}</div>
+    <div class="stack"><div id="liveList">${roomRows()}</div>
+    ${room.lobby?primary("beginLive",t("start"))+btn("redeal",t("redeal"),"quiet"):""}
+    ${btn("closeLive",t("closeLive"),"link red")}</div></section>`;
+}
+
 let game=null, preview=null, names="", covered=false, revealed=false, archive=[], error="", ready=false;
 let remainingLock=0,lockJob,holdJob,notesJob,clockJob,editing="",selected="",menu="",busy=false;
 const t=k=>I.translate(prefs.lang,k);
@@ -71,7 +112,7 @@ function syncMasterIconSize(){
 }
 function header(){
   return `<header class="${game?"inGame":""}"><div class="brand"><img src="./icons/icon.svg" alt=""><span>Nightflow</span></div>
-    ${game?masterControl(true):""}
+    ${game&&!room?.lobby?masterControl(true):""}
     <nav>${game||preview?tool("hide","lock"):tool("archive")}${tool("guide")}${game?tool("menu"):tool("settings")}</nav></header>`;
 }
 function visibilityControls(cfg){
@@ -147,7 +188,7 @@ function seatsView(){
     <p class="hint">${t("confirmSeats")}</p>
     <div class="assignments">${list.map(p=>line(label(p),revealed?
       `<div class="rolePick">${glyph(p.roleId)}<select data-seat="${p.seatIndex}" aria-label="${t("roles")} ${seat(p)}">${E.roles.map(k=>opt(k,t(k),p.roleId)).join("")}</select></div>`:glyph("hidden"))).join("")}</div>
-    <div class="startDock">${errors.map(e=>notice(t(e))).join("")}${primary("start",t("start"),errors.length>0)}</div>
+    <div class="startDock">${errors.map(e=>notice(t(e))).join("")}${DB.preview?primary("start",t("start"),errors.length>0):`<div class="modeChoice">${btn("start",t("classicStart"),"quiet","",errors.length?"disabled":"")}${primary("newLive",t("liveStart"),errors.length>0)}</div>`}</div>
   </section>`;
 }
 function picker(players,chosen,action){
@@ -252,12 +293,14 @@ function narrative(){
   }
 }
 function consoleView(){
-  return `<section class="panel stack console">${narrative()}</section>
-    <div class="between controls">${btn("table",icon("players")+t("table"),"link")}${game.undo?btn("undo",icon("undo")+t("undo")+" · "+esc(t(game.undo.label)),"link"):""}</div>`;
+  if(room?.lobby)return lobby();
+  return `<section class="panel stack console">${room?`<button data-a="live" class="liveBar">Live <small data-sync>${t(room.status)}</small></button>`:""}${narrative()}</section>
+    <div class="between controls">${btn("table",icon("players")+t("table"),"link")}${game.undo&&!(room&&game.phase==="Ended")?btn("undo",icon("undo")+t("undo")+" · "+esc(t(game.undo.label)),"link"):""}</div>`;
 }
 
 function contents(key){
   switch(key){
+    case "live":return lobby();
     case "settings": return masterControl()+masterSizeControl()+visibilityControls(game?.settings||prefs)+field("language",select("lang",[opt("it","Italiano",prefs.lang),opt("en","English",prefs.lang)]))+
       field("theme",select("themeId",[opt("moon-ops",t("moon"),prefs.themeId),opt("blood-fog",t("blood"),prefs.themeId)]));
     case "guide":return guide();
@@ -265,7 +308,7 @@ function contents(key){
       <b>${esc(g.title || stamp(g.createdAt))}</b><p>${esc(t(g.phase))} · ${g.players?.length||0} ${t("players").toLowerCase()}</p>
       <div class="actions">${btn("resume",t("resume"),"primary",i)}${btn("export",t("export"),"quiet",i)}${btn("delete",t("remove"),"link red",i)}</div></article>`).join(""):t("empty"));
     case "import":return `<input type="file" id="file" accept=".json,application/json" aria-label="JSON">${field("paste",'<textarea id="json" rows="5"></textarea>')}${primary("copy",t("copy"))}`;
-    case "menu":return masterControl()+visibilityControls(game.settings)+["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
+    case "menu":if(room?.lobby)return btn("home",t("leave"),"quiet");return masterControl()+visibilityControls(game.settings)+["table","log","settings","export","home"].map(a=>btn(a,t(a==="home"?"leave":a),"quiet")).join("");
     case "notes":return `<textarea aria-label="${t("notes")}" id="notes" rows="5">${esc(game.current.night.notes)}</textarea>`;
     case "details":return secret((game.current.night.details||[]).map(k=>esc(t(k))).join(" ")||esc(game.current.night.outcomeText)||"—");
     case "log":return [...game.eventLog].reverse().map(e=>line(esc(t(e.type)),`<small>${esc(stamp(e.timestamp))}</small>`)).join("");
@@ -308,7 +351,7 @@ function render(reset=false){
   }
   root.innerHTML=`<div class="shell ${screen()==="home"?"landing":"playing"}">${header()}
     <main>${error?notice(t(error)):""}${DB.storageMode()==="memory"?notice(t("memory")):""}${game?consoleView():preview?seatsView():setup()}</main>
-    <footer><span>${DB.preview?"Preview · ":""}v0.4.1　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
+    <footer><span>${DB.preview?"Preview · ":""}v0.5.0　/　<a href="https://cardux.it" target="_blank" rel="noopener noreferrer">cardux.it</a></span><span id="status">${ready?t("ready"):DB.storageMode()==="memory"?"":t("local")}</span></footer></div>`;
   syncNames();
   if(innerWidth>=760 && document.querySelector("#options"))document.querySelector("#options").open=true;
   if(game?.phase==="Discussion" && game.timer?.end && document.querySelector("#time")){
@@ -360,19 +403,23 @@ function saveGame(){
   clearTimeout(notesJob);notesJob=null;
   if(!game)return;
   game.updatedAt=E.isoNow();
+  room?.send(game);
   return DB.save(game).catch(failed);
 }
 function flush(){if(notesJob && game)saveGame()}
 function resetSelection(){editing="";selected="";choosing=false}
 async function setGame(g){
   closeModal();clearTimeout(lockJob);clearTimeout(holdJob);clearTimeout(notesJob);
+  await connectLive(g);
   game=g;preview=null;revealed=false;covered=!!game?.manualCover;
   resetSelection();arm();render(true);
   if(g)await saveGame();
   await DB.setSetting("currentGameId",game?.id||null).catch(failed);
 }
 function advance(){
+  const last=game;
   game=E.advance(game,game.ben);
+  if(room)Live.record(last,game);
   delete game.ben;
   resetSelection();saveGame();render(true);
 }
@@ -418,11 +465,43 @@ async function action(a,id,el){
     case "editNames":preview=null;revealed=false;arm();break;
     case "flip":revealed=!revealed;arm();return render();
     case "shuffle":preview=E.createPreview(roster(),preview.preset);return render();
-    case "start":{
+    case "live":room.refresh();return show("live");
+    case "invite":{
+      const url=Live.joinLink(room.invite,prefs.lang);
+      try{await navigator.clipboard.writeText(url);el.textContent=t("copiedLink")}catch{prompt(t("copyInvite"),url)}
+      return;
+    }
+    case "release":
+      if(confirm(t("releaseAsk")))try{await room.release(+id)}catch{alert(t("syncFailed"))}
+      return;
+    case "beginLive":
+      if(room.roster.filter(p=>p.claimed).length!==game.players.length&&!confirm(t("partial")))return;
+      await room.begin();return render(true);
+    case "closeLive":case "redeal":{
+      if(!confirm(t(a==="redeal"?"redealAsk":"closeAsk")))return;
+      try{await room.close()}catch{return alert(t("syncFailed"))}
+      if(game.phase==="Ended"){game.undo=null;await DB.save(game)}
+      room=null;closeModal();
+      if(a==="redeal"){
+        const g=game;
+        await setGame(null);
+        await DB.remove(g.id);
+        preview=E.createPreview(roster());
+        const ids=E.shuffle(g.players.map(p=>p.roleId));
+        preview.assignments.forEach((p,i)=>p.roleId=ids[i]);
+      }
+      return render(true);
+    }
+    case "newLive":case "start":{
       if(!E.matchesRoster(preview,roster())){preview=null;arm();error="stale";break}
       if(preview.assignments.some(p=>E.ROLE_DEFS[p.roleId].min>count()) && !confirm(t("variant")))return;
       const settings=Object.fromEntries(Object.keys(E.defaults).map(k=>[k,prefs[k]]));
-      return setGame(E.createGameFromPreview(preview,settings,roster()));
+      const g=E.createGameFromPreview(preview,settings,roster());
+      if(a==="newLive"){
+        el.disabled=true;el.textContent=t("syncing");
+        try{await Live.create(g)}catch(e){alert(t(e.message==="name"?"longLive":"syncFailed"));return render()}
+      }
+      return setGame(g);
     }
     case "change":choosing=true;return render();
     case "target":case "skip":{
@@ -477,6 +556,7 @@ async function action(a,id,el){
     case "cancel":resetSelection();break;
     case "edit":closeModal();editing=id;selected=ballot().find(v=>v.voterId===id)?.targetId||"";break;
     case "undo":{
+      if(room&&game.phase==="Ended")return alert(t("noUndoLive"));
       if(!game.undo || !confirm(t("undo")+" · "+t(game.undo.label)+"?"))return;
       const settings=game.settings;
       game=game.undo.snapshot;
@@ -484,6 +564,7 @@ async function action(a,id,el){
       resetSelection();arm();saveGame();break;
     }
     case "home":case "again":
+      if(room&&room.status!=="onlineLive"&&!confirm(t("unsent")))return;
       await saveGame();
       names=game.players.map(p=>p.name).join("\n");
       if(a==="again")for(const key of Object.keys(E.defaults))if(key!=="masterMode")prefs[key]=game.settings[key];
@@ -619,6 +700,7 @@ async function init(){
     if(current)game=await DB.read(current);
     if(game){names=game.players.map(p=>p.name).join("\n");covered=!!game.manualCover || game.settings.protectedModeEnabled}
   }catch{error="invalid"}
+  await connectLive(game);
   arm();render();
   if(!DB.preview && "serviceWorker" in navigator && location.protocol!=="file:"){
     try{

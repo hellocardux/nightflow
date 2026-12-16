@@ -279,3 +279,53 @@ body[data-master-icons="small"] .codex[open]>summary .glyph{width:46px;height:46
 body[data-master-icons="small"] .roleBadge .glyph{width:18px;height:18px}
 body[data-master-icons="small"] h1 .roleBadge .glyph{width:22px;height:22px}
 body[data-master-icons="small"] .covered .glyph{width:60px;height:60px}
+
+/* Live lobby */
+.modeChoice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modeChoice button{padding:9px;font-size:.88rem}
+.lobby .invite{width:min(100%,310px);margin:auto;line-height:0;border-radius:16px;overflow:hidden;background:white}
+.invite svg{width:100%;height:auto}
+.lobby .center{align-items:center;gap:12px}
+.lobby progress{width:100%;accent-color:var(--gold);height:9px}
+.lobby .row{padding-block:6px;min-height:50px}
+.lobby .row span{flex:1}
+.lobby .row button{padding:4px}
+.lobby .row small{text-align:right;font-size:.8rem}
+.liveBar{color:var(--gold);justify-content:space-between;border-color:var(--line)}
+.liveBar:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.liveBar small{margin-left:auto}
+@media(min-width:760px){main>.lobby{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:32px}main>.lobby .center{position:sticky;top:95px}}
+
+/* Private player view */
+.pocket{max-width:510px;margin:auto;padding:12px 18px calc(110px + env(safe-area-inset-bottom));gap:14px}
+.gate,.tarot{border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.gate{background:linear-gradient(100deg,#08101cee,#0b14226b),url("./assets/cover/village.webp") center 52%/cover;padding:28px 22px}
+.gate h1,.face h1{margin:.22em 0}
+.gate p{max-width:27ch}
+.seatsLive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.seatsLive button{min-height:58px;justify-content:start;padding:9px;text-align:left;border-color:var(--line)}
+.place{font:700 .85rem Inter;color:var(--gold);letter-spacing:.03em}
+.phase{background:var(--soft);border-radius:11px;padding:12px 14px;color:var(--gold);display:flex;justify-content:space-between;font-weight:700}
+.phase b{font-variant-numeric:tabular-nums}
+.tarot{--accent:var(--gold);padding:20px 22px 30px;background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 58%),linear-gradient(160deg,#17263b,#0c1625);border-color:var(--accent);outline:1px solid color-mix(in srgb,var(--accent) 32%,transparent);outline-offset:-7px;box-shadow:0 12px 35px #02071159;gap:14px}
+.tarot.back{padding-block:46px;align-items:center;gap:26px}
+.tarot .eyebrow,.tarot h2,.rune{color:var(--accent)}
+.tarot h2{font-size:1.13rem;margin-bottom:.3em}
+.tarot p{font-size:.96rem;line-height:1.6}
+.tarot .quiet{font-size:.85rem;padding:8px 12px}
+.sigil{position:relative;width:clamp(115px,20vh,170px);aspect-ratio:1;margin:4px auto 18px;display:grid;place-items:center;isolation:isolate}
+.sigil:before,.sigil:after{content:"";position:absolute;inset:1%;border:1px solid var(--accent,var(--gold));border-radius:50%;opacity:.6;z-index:-1}
+.sigil:after{border-radius:12%;inset:12%;transform:rotate(45deg);outline:1px dotted currentColor;outline-offset:7px;opacity:.38}
+.sigil img{width:72%;filter:drop-shadow(0 6px 6px #0007)}
+.rune{display:flex;align-items:center;gap:12px;font-size:.7rem}
+.rune:before,.rune:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:.6}
+.rune:after{transform:rotate(180deg)}
+.pocket nav{display:grid;grid-template-columns:repeat(3,1fr);background:#101d30f7;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 30px #0008;position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,478px);padding:6px;gap:3px;z-index:5}
+.pocket nav button{padding:9px 3px;font-size:.9rem}
+.pocket nav .active{color:var(--gold);background:#2b3c53}
+.pocket .notice img{width:30px;vertical-align:middle;margin-right:10px}
+.pocket .row span:last-child{text-align:right}
+@media(prefers-reduced-motion:no-preference){
+ .face .sigil{animation:deal .45s ease-out both}
+ @keyframes deal{from{transform:perspective(500px) rotateY(-80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+}

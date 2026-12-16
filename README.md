@@ -1,8 +1,25 @@
-# Nightflow · 0.4.1
+# Nightflow · 0.5.0
 
 ![Un lupo osserva il villaggio sotto la luna](assets/cover/village.webp)
 
 Assistente del narratore per partite dal vivo con 8–24 giocatori. L’app è bilingue, funziona nel browser e conserva le partite sul dispositivo. Non richiede account.
+
+## Anteprima Live · 0.5.0
+
+La modalità Classica resta locale. In Live, dopo aver verificato il mazzo, premi **Distribuisci con QR**. Ogni partecipante inquadra il codice, sceglie il proprio posto e conferma. La carta si apre subito. Chi non ha telefono può giocare con l’aiuto del narratore. Con **Inizia la notte** si bloccano gli ingressi. Il narratore continua a condurre la partita e a registrare i voti dal suo dispositivo.
+
+Il primo che conferma occupa il posto. La stanza è pensata per gruppi di fiducia e non verifica l’identità. Un altro browser può occupare un posto ancora libero. Mostra il QR solo al tavolo. In caso di errore libera il posto dalla barra Live, uno alla volta dopo l’avvio. Se un ruolo è trapelato, rimescola in sala d’attesa. La revoca non cancella ciò che è già stato visto. Le carte finali sono pubbliche nella stanza e il finale Live è definitivo. Usa un solo browser del narratore, anche per riprendere dall’archivio.
+
+In Live si inviano al server i nomi, i ruoli, gli stati e la cronaca pubblica. Il narratore conserva localmente scelte notturne, voti e note. I telefoni rileggono lo stato quando sono in primo piano. Offline il narratore può continuare e inviare l’ultimo stato alla riconnessione. Evita di uscire prima della conferma. Il file HTML autonomo rimane solo Classico.
+
+### Installazione di prova
+
+- PHP 8.4 con PDO MySQL e database InnoDB. Servire il branch Live su HTTPS in una directory separata `/nightflow-preview/` del dominio. Nessun accesso in scrittura alla cartella di produzione. Non condividere la preview pubblicamente prima dei test su hosting e dei limiti sulle richieste.
+- Il file di configurazione rimane un livello sopra DOCUMENT_ROOT, in `nightflow-config/database.php`. Restituisce un array con host, port opzionale, database, username e password. Eseguire una volta `scripts/setup.php` da CLI accanto a questo file. Non inserire mai le credenziali nel repository.
+- Le stanze scadono dopo sei ore dalla creazione o dall’ultimo aggiornamento di gioco. **Chiudi stanza** elimina subito i dati dal database. Le nuove stanze innescano anche una pulizia. Per una rimozione periodica indipendente dal traffico copiare `scripts/cleanup.php` accanto a database.php ed eseguirlo da CLI ogni 15 minuti.
+- In anteprima usare solo nomi fittizi. Il limite complessivo di 100 stanze è una precauzione per i test. Prima di aprire al pubblico configurare limiti per la creazione sul provider e misurare il carico effettivo.
+- Test con `node --test`. Per `node qa/live-api.cjs` usare solo un database di prova e un server locale su 127.0.0.1:8082, con più worker PHP. Le richieste di prova generano e chiudono stanze reali sul server locale.
+- QR generati sul dispositivo con qrcode-generator 2.0.4 (Kazuhiko Arase, MIT, licenza in qr.js).
 
 ## Avvio rapido
 
@@ -14,7 +31,7 @@ python -m http.server 5173 --bind 127.0.0.1
 
 Apri [la pagina locale](http://127.0.0.1:5173/). Premi **Prova con 12 nomi**, poi **Verifica i ruoli**. Puoi cambiare mazzo, rimescolare e mostrare le assegnazioni prima di iniziare. Per una partita reale inserisci i nomi in ordine di posto, in senso orario. Due nomi uguali si distinguono dal posto.
 
-La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.4.1.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
+La pagina usa moduli ES e richiede un server HTTP. Per ottenere la versione autonoma scaricabile esegui `node scripts/preview.mjs` con Node 22 o successivo. Apri `Nightflow-0.5.0.html` in un browser. Contiene le stesse schermate, le regole e le risorse grafiche. Usa un archivio separato e non registra il service worker. La persistenza di un file locale dipende dal browser.
 
 ## Partita
 
@@ -40,7 +57,7 @@ Per l’installazione PWA usare HTTPS o localhost. Attendere **Disponibile offli
 
 ## Sviluppo e prove
 
-Nessuna dipendenza di runtime o build per il sito statico. `app.js` gestisce l’interfaccia, `engine.js` regole e transizioni, `storage.js` persistenza e importazione, `i18n.js` testi italiani e inglesi. Le icone vettoriali sono in `assets/roles`. I font locali Inter e Lora mantengono le licenze OFL in `assets/fonts`.
+Nessuna compilazione richiesta per il sito statico. `app.js` gestisce l’interfaccia, `engine.js` regole e transizioni, `storage.js` persistenza e importazione, `i18n.js` testi italiani e inglesi. Le icone vettoriali sono in `assets/roles`. I font locali Inter e Lora mantengono le licenze OFL in `assets/fonts`.
 
 ```sh
 node --test

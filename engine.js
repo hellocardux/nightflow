@@ -419,8 +419,7 @@ function advance(game,ben) {
   pushEvent(next,event);
   return next;
 }
-export {roles,defaults,ROLE_DEFS,uid,isoNow,clone,parseNames,setupOptions,compositionToDeck,createPreview,
+export {shuffle,roles,defaults,ROLE_DEFS,uid,isoNow,clone,parseNames,setupOptions,compositionToDeck,createPreview,
   matchesRoster,assignmentWarnings,createGameFromPreview,getPlayer,alivePlayers,effectiveRoleId,isWolf,active,
   fields,calls,targets,target,moderatorVictim,resolveNight,announceDay,checkWin,confirmExecution,cast,rank,
   finalVoters,adjustFinal,finalResult,vote1Voters,vote1Targets,sortByVoteAndTie,closeVote1,formatTime,remaining,advance,freshNight,freshVote1};
-
